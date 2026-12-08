@@ -1,0 +1,22 @@
+name: Validate Step 16
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/validate-step16.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
