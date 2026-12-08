@@ -1,3 +1,4 @@
+import { createSequenceController } from './SequenceController.js';
 import { motion } from '../config/dimensions.js';
 import { tween, prefersReducedMotion } from '../animations/tween.js';
 import { bendPage } from '../animations/PageDeformation.js';
@@ -16,6 +17,7 @@ export function createBookController({
   requestFrame,
   cancelFrame
 }) {
+  const timeline = createSequenceController();
   let active = null;
   let sequence = 0;
   let resolveCover = null;
@@ -55,6 +57,7 @@ export function createBookController({
     const run = ++sequence;
     const to = transition.opening ? motion.coverOpenAngle : motion.coverClosedAngle;
     const useHand = Boolean(handController) && !prefersReducedMotion();
+    handController?.selectCover?.();
     if (useHand) {
       await handController.enterCover();
       if (run !== sequence) return false;
@@ -80,27 +83,38 @@ export function createBookController({
     const leaf = leaves[leafIndex];
     const from = leaf.rotation.z;
     const to = direction > 0 ? turnedLeafAngle(leafIndex, leaves.length) : 0;
+    const run = ++sequence;
+    const useHand = Boolean(handController?.followPage) && !prefersReducedMotion();
+    const animate = () => new Promise(resolve => {
+    resolveCover = resolve;
     active = tween({
       duration: prefersReducedMotion() ? 0 : motion.turnDuration,
       onUpdate(eased, t) {
         leaf.rotation.z = from + (to - from) * eased;
         // Reverse the same deformation timeline, preserving the leaf and its UVs.
         bendPage(leaf.userData.geometry, direction > 0 ? t : 1 - t);
+        if (useHand) handController.followPage(t, direction);
         render();
       },
       onComplete() {
         active = null;
         leaf.rotation.z = to;
-        state.finishTurn(target);
+        resolveCover = null;
+        resolve(true);
       },
       ...frameOptions
     });
+    });
+    if (useHand) handController.selectPage(leaf);
+    const phases = useHand ? [handController.enterCover, handController.touchCover, animate, handController.exitCover] : [animate];
+    timeline.run(phases).then(ok => { if (ok && run === sequence) { state.finishTurn(target); render(); } });
     return true;
   }
 
   // Cancels any running animation and returns the album to the closed pose.
   function reset() {
     sequence++;
+    timeline.cancel();
     active?.cancel();
     active = null;
     const finishCover = resolveCover;

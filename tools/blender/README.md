@@ -70,3 +70,6 @@ blender -b tools/blender/sources/hand/hand_rigged.blend --python-exit-code 1 --p
 ```
 
 **Importante:** a distribuição dos ossos é heurística (eixos PCA da malha) e não equivale a um rig anatômico final. Conferir orientação, posições de cada articulação, texturas e deformation/weight paint em Blender antes de criar clipes; o script não implementa IK/FK nem as quatro animações da etapa 15. Os testes automatizados validam apenas a estrutura. A geração ainda não representa a conclusão da etapa 15 ou aceite visual.
+
+
+Registro da etapa 15 (08/12/2026): [workflow 48179107272](https://github.com/lianeheidemann/my_portfolio/actions/runs/48179107272) aprovado, quatro clipes e GLB ≤ 2 MB verificados, aceite visual informado pela autora. Uso em testes não comerciais; publicação e recuperação pelo deploy permanecem bloqueadas até confirmação da licença.

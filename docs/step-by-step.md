@@ -25,7 +25,7 @@ Os diagramas em [`docs/assets/`](assets/) são esquemas conceituais, não modelo
 | 11–12 | Concluídas (aceite visual com o GLB pendente) | `tools/blender/` (create_album, verify_glb), `src/objects/AlbumLoader.js`, workflows |
 | **13** | **Concluída (aceite visual pendente)** | `src/objects/Materials.js`, `public/textures/`, `public/LICENSES.md` |
 | **14** | **Concluída (aceite visual pendente)** | `src/objects/Hand.js`, `src/controllers/HandController.js`, `contacts`, `handProxy` |
-| 15 | Em andamento: rig inicial validado estruturalmente; exportação, licença e aceite visual pendentes | `tools/blender/sources/hand/hand_rigged.blend`, `rig_hand.py`, `verify_hand_rig.py` |
+| 15 | Geração técnica concluída; aceite visual informado pela autora; publicação condicionada à licença | `tools/blender/sources/hand/hand_rigged.blend`, `rig_hand.py`, `verify_hand_rig.py` |
 | 16–19 | Pendentes | ver abaixo |
 
 Mapa completo dos módulos: [architecture.md](architecture.md). Medidas, eixos e pivôs: [3d-contract.md](3d-contract.md).
@@ -314,3 +314,11 @@ Cada etapa traz **Entradas necessárias** (o que você precisa fornecer), **Arqu
 **Aceite:** abrir, fechar e folhear continuam funcionando após a substituição.
 
 </details>
+
+
+Registro da etapa 15 (08/12/2026): [workflow 48179107272](https://github.com/lianeheidemann/my_portfolio/actions/runs/48179107272) aprovado, quatro clipes e GLB ≤ 2 MB verificados, aceite visual informado pela autora. Uso em testes não comerciais; publicação e recuperação pelo deploy permanecem bloqueadas até confirmação da licença.
+
+
+### Etapa 16 — integração experimental
+
+`HandLoader.js` carrega os quatro clipes com AnimationMixer; `SequenceController.js` coordena fases canceláveis do folheamento. Para teste local não comercial, extraia `hand.glb` do artefato para `public/models/`, execute `npm run dev` e acrescente `?realHand=1` à URL local. O modelo restrito não é recuperado pelo deploy. Testes de integração, alinhamento anatômico e aceite visual pendentes.
