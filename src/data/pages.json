@@ -1,0 +1,28 @@
+[
+  {
+    "id": "leaf-1",
+    "front": {
+      "type": "artwork",
+      "contentId": "art-demo",
+      "color": "#fff5dc"
+    },
+    "back": {
+      "type": "poem",
+      "contentId": "poem-demo",
+      "color": "#e6d5c2"
+    }
+  },
+  {
+    "id": "leaf-2",
+    "front": {
+      "type": "poem",
+      "contentId": "poem-demo",
+      "color": "#e3eee5"
+    },
+    "back": {
+      "type": "blank",
+      "contentId": null,
+      "color": "#dce3f1"
+    }
+  }
+]
