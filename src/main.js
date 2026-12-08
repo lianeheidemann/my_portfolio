@@ -1,3 +1,4 @@
+import { loadHand } from './objects/HandLoader.js';
 import artworks from './data/artworks.json';
 import poems from './data/poems.json';
 import pages from './data/pages.json';
@@ -63,6 +64,10 @@ try {
     render: viewport.render,
     onToggled: () => controls.focusToggle()
   });
+  // Explicit local test opt-in: never request the restricted asset by default.
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get('realHand') === '1') {
+    loadHand(hand, import.meta.env.BASE_URL + 'models/hand.glb').then(model => handController.attach(model)).catch(error => console.warn('Hand GLB unavailable; proxy retained.', error));
+  }
   controls = createControls(app, {
     onToggle: controller.toggle,
     onPrevious: () => controller.turn(-1),
