@@ -92,11 +92,13 @@ try {
     function tick(now) {
       const t = duration ? Math.min(1,Math.max(0,(now-start)/duration)) : 1;
       leaf.rotation.z = from+(to-from)*t*t*(3-2*t);
-      if (direction > 0) bendPage(leaf.userData.geometry,t);
+      // Reverse the same deformation timeline, preserving the leaf and its UVs.
+      bendPage(leaf.userData.geometry, direction > 0 ? t : 1-t);
       render();
       if (t < 1) frame = requestAnimationFrame(tick);
       else {
         frame = 0;
+        leaf.rotation.z = to;
         pageIndex = target;
         state = states.open;
         syncControl();
