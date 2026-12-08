@@ -1,3 +1,4 @@
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as THREE from 'three';
 
 export const dimensions = Object.freeze({
@@ -40,4 +41,27 @@ export function createBook() {
     root.add(head);
   });
   return root;
+}
+
+export async function integrateAlbum(book) {
+  const gltf = await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'models/album.glb');
+  const root = gltf.scene.getObjectByName('BookRoot');
+  const pivot = root?.getObjectByName('CoverPivot');
+  const existingPivot = book.getObjectByName('CoverPivot');
+  const names = ['BackCover','BindingStrip','Screw_01','Screw_02','Screw_03'];
+  const unit = obj => obj.scale.distanceTo(new THREE.Vector3(1,1,1)) < 1e-6;
+  if (!root || !pivot || !existingPivot || !unit(root) || !unit(pivot) ||
+      pivot.parent !== root || pivot.position.distanceTo(existingPivot.position)>1e-6 ||
+      root.position.length()>1e-6 || root.quaternion.angleTo(new THREE.Quaternion())>1e-6 ||
+      pivot.quaternion.angleTo(new THREE.Quaternion())>1e-6) throw new Error('Invalid album contract');
+  const pairs = names.map(name => [book.getObjectByName(name),root.getObjectByName(name),book,root]);
+  pairs.push([existingPivot.getObjectByName('FrontCover'),pivot.getObjectByName('FrontCover'),existingPivot,pivot]);
+  if (pairs.some(([old,model,parent,source])=>!old || !model?.isMesh || model.parent!==source || old.parent!==parent || !unit(model))) throw new Error('Missing album components');
+  // Keep the existing animated pivot and all page objects. Swap only after validation.
+  for (const [old,model,parent] of pairs) {
+    parent.remove(old);
+    parent.add(model);
+    old.geometry.dispose();
+  }
+  book.userData.modelSource = 'glb';
 }
