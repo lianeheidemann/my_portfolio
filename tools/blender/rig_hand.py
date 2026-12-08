@@ -56,6 +56,20 @@ def main():
     vertices = np.asarray([tuple(v.co) for v in hand.data.vertices], dtype=float)
     if len(vertices) < 100 or not np.all(np.isfinite(vertices)):
         fail("Unexpected or invalid geometry")
+    # This scan has no reliable physical units. Set an *approximate* adult
+    # hand length, subject to manual validation against the album contacts.
+    # Blender Unit Scale stays 1, so this makes the mesh about 0.18 metres.
+    nominal_length_m = 0.18
+    original_center = vertices.mean(axis=0)
+    _, original_axes = np.linalg.eigh(np.cov(vertices - original_center, rowvar=False))
+    original_along = (vertices - original_center) @ original_axes[:, 2]
+    original_lo, original_hi = np.percentile(original_along, [0.5, 99.5])
+    original_length = float(original_hi - original_lo)
+    if original_length <= 0:
+        fail("Cannot determine source hand length")
+    source_scale = nominal_length_m / original_length
+    hand.data.transform(Matrix.Scale(source_scale, 4))
+    vertices = np.asarray([tuple(v.co) for v in hand.data.vertices], dtype=float)
     center = vertices.mean(axis=0)
     centered = vertices - center
     covariance = np.cov(centered, rowvar=False)
@@ -189,6 +203,9 @@ def main():
         "output": "tools/blender/sources/hand/hand_rigged.blend",
         "license": "CC BY-NC: permission required for commercial use",
         "vertices": len(vertices),
+        "original_source_extent_units": original_length,
+        "applied_scale_factor": source_scale,
+        "nominal_hand_length_m": nominal_length_m,
         "armature": armature.name,
         "bones": [b.name for b in arm_data.bones],
         "length_axis_flipped": flipped,
