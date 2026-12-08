@@ -79,26 +79,26 @@ A árvore representa a estrutura proposta, não arquivos já implementados. O no
 
 ## Roadmap
 
-[x] 00 — Inspeção
-[x] 01 — Base do aplicativo
-[x] 02 — Fundo e câmera
-[x] 03 — Contrato geométrico
-[x] 04 — Geometria do livro
-[x] 05 — Animação de abertura
-[x] 06 — Folheamento
-[x] 07 — Modelo de dados
-[x] 08 — Renderização das páginas (validar)
-[x] 09 — Curvatura procedural
-[x] 10 — Folheamento reverso
-[x] 11 — Modelagem no Blender
-[ ] 12 — Integração GLB
-[ ] 13 — Materiais realistas
-[ ] 14 — Mão provisória
-[ ] 15 — Mão realista com rig
-[ ] 16 — Sincronização das animações
-[ ] 17 — Conteúdo autoral
-[ ] 18 — Mobile e acessibilidade
-[ ] 19 — Revisão final
+[x] 00 — Inspeção  
+[x] 01 — Base do aplicativo  
+[x] 02 — Fundo e câmera  
+[x] 03 — Contrato geométrico  
+[x] 04 — Geometria do livro  
+[x] 05 — Animação de abertura  
+[x] 06 — Folheamento  
+[x] 07 — Modelo de dados  
+[x] 08 — Renderização das páginas (validar)  
+[x] 09 — Curvatura procedural  
+[x] 10 — Folheamento reverso  
+[x] 11 — Modelagem no Blender  
+[ ] 12 — Integração GLB  
+[ ] 13 — Materiais realistas  
+[ ] 14 — Mão provisória  
+[ ] 15 — Mão realista com rig  
+[ ] 16 — Sincronização das animações  
+[ ] 17 — Conteúdo autoral  
+[ ] 18 — Mobile e acessibilidade  
+[ ] 19 — Revisão final  
 
 ## Desenvolvimento
 
