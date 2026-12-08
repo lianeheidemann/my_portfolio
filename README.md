@@ -45,7 +45,7 @@ Portfólio artístico digital interativo de desenhos e poesias, inspirado em um 
   <img src="assets/architecture.png" alt="Fluxograma" width="50%">
 </p>
 
-Arquitetura alvo: Blender → GLB → Three.js. Atualmente o livro usa geometria procedural, WebGL, JSON e CanvasTexture, com animações via requestAnimationFrame e controles HTML. A integração GLB, AnimationMixer e a mão com rig são planejadas; GSAP é opcional e não está instalado.
+Arquitetura alvo: Blender → GLB → Three.js. Atualmente o livro usa geometria procedural, WebGL, JSON e CanvasTexture, com animações via requestAnimationFrame e controles HTML. A integração GLB substitui as capas, faixa e parafusos quando o modelo é válido; AnimationMixer e a mão com rig são planejados; GSAP é opcional e não está instalado.
 
 ## Estrutura atual do projeto
 
@@ -87,7 +87,7 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 
 ## Roadmap
 
-11 de 20 etapas implementadas ou documentadas; testes visuais ainda pendentes. As marcações indicam implementação, não certificação de aceite.
+13 de 20 etapas implementadas ou documentadas; testes visuais ainda pendentes. As marcações indicam implementação, não certificação de aceite.
 
 - [x] 00 — Inspeção  
 - [x] 01 — Base do aplicativo  
@@ -100,8 +100,8 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 - [x] 08 — Renderização das páginas (validar)  
 - [x] 09 — Curvatura procedural  
 - [x] 10 — Folheamento reverso  
-- [ ] 11 — Modelagem no Blender (script e automação implementados; validação pendente)  
-- [ ] 12 — Integração GLB  
+- [x] 11 — Modelagem no Blender (exportação e estrutura verificadas)  
+- [x] 12 — Integração GLB (aceite visual pendente)  
 - [ ] 13 — Materiais realistas  
 - [ ] 14 — Mão provisória  
 - [ ] 15 — Mão realista com rig  
@@ -133,12 +133,16 @@ npm run preview
 | Workflow | Função |
 | --- | --- |
 | [Deploy Portfolio](https://github.com/lianeheidemann/my_portfolio/actions/workflows/deploy.yml) | Build Vite e publicação no GitHub Pages a cada push na main ou execução manual. |
-| [Generate Blender Album](https://github.com/lianeheidemann/my_portfolio/actions/workflows/generate-album.yml) | Instala Blender e NumPy no Ubuntu, gera BLEND e GLB, verifica estrutura e disponibiliza artefatos por 30 dias. Acionado por mudanças nos arquivos de modelagem/workflow ou manualmente. |
+| [Generate Blender Album](https://github.com/lianeheidemann/my_portfolio/actions/workflows/generate-album.yml) | Baixa Blender 4.2 oficial com NumPy integrado, gera BLEND e GLB, verifica estrutura e disponibiliza artefatos por 30 dias. Acionado por mudanças nos arquivos de modelagem/workflow ou manualmente. |
 
-A geração remota não exige Blender local e não substitui o livro procedural no site. Consulte o [guia de geração](tools/blender/README.md).
+A geração remota não exige Blender local. O deploy recupera o GLB e o aplicativo substitui apenas componentes rígidos, com fallback procedural. Consulte o [guia de geração](tools/blender/README.md).
 
 ## Documentação
 
 - [Guia incremental de implementação](docs/step-by-step.md)
 - [Contrato geométrico 3D](docs/3d-contract.md)
 - [Modelagem e exportação Blender](tools/blender/README.md)
+
+## Integração GLB (etapa 12)
+
+O deploy recupera o artefato validado da execução [48109885715](https://github.com/lianeheidemann/my_portfolio/actions/runs/48109885715) e copia apenas `album.glb` para `public/models/` antes do build. Se o artefato expirar, tenta regenerar com Blender 4.2. Se falhar, o site mantém o fallback procedural. O GLB não é versionado na branch. O GLTFLoader preserva o pivô animado e as folhas existentes; não aplica conversão adicional de eixos. Para desenvolvimento local, copie o GLB do ZIP para `public/models/album.glb`. Aceite visual de abrir, fechar e folhear ainda pendente.
