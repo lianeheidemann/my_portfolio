@@ -1,3 +1,4 @@
+import { createPageTexture } from './objects/PageTexture.js';
 import artworks from './data/artworks.json';
 import poems from './data/poems.json';
 import pages from './data/pages.json';
@@ -26,6 +27,8 @@ try {
   const leafThickness = 0.015 / 30;
   stack.scale.y = (30-pages.length) / 30;
   stack.position.y -= pages.length*leafThickness/2;
+  const pageTextures = [];
+  let readyToRender = false;
   const leaves = pages.map((page, i) => {
     const group = new Group();
     group.name = 'PagePivot_' + (29-i);
@@ -34,6 +37,15 @@ try {
       color: face === 2 ? page.front.color : face === 3 ? page.back.color : '#e5ddcb',
       roughness: 0.95
     }));
+    for (const [face, side] of [[2,page.front],[3,page.back]]) {
+      const resource = createPageTexture(side,catalog[side.type]?.get(side.contentId),{
+        back:face===3,maxAnisotropy:renderer.capabilities.getMaxAnisotropy(),
+        onUpdate:()=>{if(readyToRender) render();}
+      });
+      pageTextures.push(resource);
+      materials[face].color.set('#ffffff');
+      materials[face].map=resource.texture;
+    }
     const leaf = new Mesh(new BoxGeometry(0.200, leafThickness, 0.297), materials);
     leaf.position.x = 0.100;
     group.userData.pageId = page.id;
@@ -147,8 +159,9 @@ try {
     resizeRenderer(renderer, width, height);
     renderer.render(scene, camera);
   }
+  readyToRender = true;
   render();
-  status.hidden = true;
+  window.addEventListener('pagehide', event=>{if(!event.persisted){readyToRender=false;pageTextures.forEach(resource=>resource.dispose());}}, {once:true});
   const observer = new ResizeObserver(render);
   observer.observe(app);
   window.addEventListener('resize', render);
