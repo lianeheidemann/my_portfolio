@@ -24,6 +24,7 @@ Mapa dos módulos em `src/`, do fluxo de inicialização e das regras que cada u
 | `data/portfolio.js` | Valida o conteúdo (ids únicos, tipos `artwork`/`poem`/`blank`, referências, limite de folhas) e resolve cada lado da página. |
 | `objects/Book.js` | Livro procedural (fallback) com os nomes e pivôs do contrato. |
 | `objects/AlbumLoader.js` | Carrega `models/album.glb`, valida o contrato e troca BackCover, BindingStrip, FrontCover e parafusos. |
+| `objects/Materials.js` | Carrega mapas PBR licenciados, cria materiais fallback e aplica materiais compartilhados por nome às peças procedurais e do GLB. |
 | `objects/PageLeaves.js` | Cria um `PagePivot_*` por folha, reduz o `PageStack`, aplica texturas; `reset()` e `disposeTextures()`. |
 | `objects/PageTexture.js` | `CanvasTexture` de cada face (título, imagem, metadados, texto); verso girado 180° em UV. |
 | `animations/PageDeformation.js` | Geometria subdividida da folha e curvatura circular que preserva comprimento e UV. |
@@ -44,10 +45,11 @@ main.js
  ├─ createPageLeaves(book, content)    → texturas; imagens assíncronas ⇒ requestRender
  ├─ createBookState + createBookController + createControls + bindInput
  ├─ viewport.render(); esconde "Portfólio em preparação"
- ├─ integrateAlbum(book)               → sucesso ⇒ requestRender; falha ⇒ console.warn, fallback mantido
+ ├─ Materials.applyTo(book) / loadMaps() → fallback imediato; mapas carregados ⇒ requestRender
+ ├─ integrateAlbum(book)               → sucesso ⇒ reaplica materiais e requestRender; falha ⇒ console.warn, fallback mantido
  ├─ webglcontextlost                   → para render, controller.reset(), bloqueia entrada, mostra aviso
  ├─ webglcontextrestored               → reativa render e entrada
- └─ pagehide (não persistido)          → para render, remove observadores, descarta texturas
+ └─ pagehide (não persistido)          → para render, remove observadores, descarta texturas e materiais PBR
 ```
 
 ## Máquina de estados

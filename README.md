@@ -72,7 +72,7 @@ my_portfolio/
 │   ├── config/dimensions.js        # Fonte única de medidas e movimentos
 │   ├── core/                       # Scene, Camera, Renderer, Viewport
 │   ├── data/                       # JSON de conteúdo + validação (portfolio.js)
-│   ├── objects/                    # Book, AlbumLoader, PageLeaves, PageTexture
+│   ├── objects/                    # Book, AlbumLoader, Materials, PageLeaves, PageTexture
 │   ├── animations/                 # PageDeformation, leafLayout, tween
 │   ├── state/BookStateMachine.js   # Estados e limites de navegação
 │   ├── controllers/BookController.js
@@ -89,7 +89,7 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 
 ## Roadmap
 
-13 de 20 etapas implementadas ou documentadas; testes visuais ainda pendentes. As marcações indicam implementação, não certificação de aceite.
+14 de 20 etapas implementadas ou documentadas; testes visuais ainda pendentes. As marcações indicam implementação, não certificação de aceite.
 
 - [x] 00 — Inspeção  
 - [x] 01 — Base do aplicativo  
@@ -104,7 +104,7 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 - [x] 10 — Folheamento reverso  
 - [x] 11 — Modelagem no Blender (exportação e estrutura verificadas)  
 - [x] 12 — Integração GLB (aceite visual pendente)  
-- [ ] 13 — Materiais realistas  
+- [x] 13 — Materiais realistas (aceite visual pendente)
 - [ ] 14 — Mão provisória  
 - [ ] 15 — Mão realista com rig  
 - [ ] 16 — Sincronização das animações  
