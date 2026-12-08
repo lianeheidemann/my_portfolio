@@ -1,6 +1,6 @@
-# Contrato geométrico 3D — Etapa 03
+# Contrato geométrico 3D
 
-Todas as medidas abaixo são provisórias, não medições de um álbum físico. Unidade: metro. Sistema destro. Three.js: X direita, Y cima, Z em direção à borda inferior do álbum. Blender: X direita, Z cima, Y em direção à borda superior. Exportação glTF converte (x,y,z) Blender para (x,z,-y) Three.js; não repetir a conversão no loader.
+Definido na etapa 03 e usado pelo código desde a etapa 04. Todas as medidas abaixo são provisórias, não medições de um álbum físico. No código, a fonte única é [`src/config/dimensions.js`](../src/config/dimensions.js) (`dimensions`, `layout`, `motion`); alterar este documento e esse arquivo juntos. Unidade: metro. Sistema destro. Three.js: X direita, Y cima, Z em direção à borda inferior do álbum. Blender: X direita, Z cima, Y em direção à borda superior. Exportação glTF converte (x,y,z) Blender para (x,z,-y) Three.js; não repetir a conversão no loader.
 
 ## Dimensões configuráveis
 
@@ -12,6 +12,7 @@ Todas as medidas abaixo são provisórias, não medições de um álbum físico.
   "pageWidth": 0.21,
   "pageDepth": 0.297,
   "pageStackHeight": 0.015,
+  "leafWidth": 0.200,
   "bindingWidth": 0.025,
   "screwCount": 3,
   "screwDiameter": 0.008,
@@ -19,6 +20,8 @@ Todas as medidas abaixo são provisórias, não medições de um álbum físico.
   "referenceLeafCount": 30
 }
 ```
+
+Derivados (`layout`): `hingeX = -coverWidth/2 + bindingWidth = -0.095`; `stackTop = coverThickness + pageStackHeight = 0.018`; `leafThickness = pageStackHeight / referenceLeafCount = 0.0005`.
 
 ## Coordenadas locais do livro
 
@@ -44,7 +47,9 @@ Vista superior (Y positivo)
 - BackCover, BindingStrip, Screw_01..03: fixos.
 - CoverPivot: (-0.095, 0.018, 0); eixo local Z; FrontCover filho com geometria deslocada à direita do pivô. Faixa fixa separada da capa móvel.
 - PagePivot_i: (-0.095, 0.003 + (i+0.5)*0.015/N, 0), i=0..N-1 de baixo para cima; N=30 provisório. Cada folha tem faixa presa de 0.010 m e parte móvel de 0.200 m. Espessura de referência 0.015/N. Pivôs independentes da capa.
-- Rotação positiva em Z levanta a borda direita. Fechado=0; aberto nominal=PI. A abertura real e as folgas serão validadas nas etapas 04–06; ajustar ângulo final para evitar interpenetração com a faixa e folhas já viradas. Não compartilhar pivôs.
+- Rotação positiva em Z levanta a borda direita. Fechado=0; aberto nominal=PI. Valor implementado (`motion.coverOpenAngle`): 0.82·PI, deixando folga acima da faixa fixa. Não compartilhar pivôs.
+- Folhas viradas (`src/animations/leafLayout.js`): a k-ésima folha virada (k=0 a primeira) repousa em `coverOpenAngle − passo·(k+1)`, com `passo = min(0.02·PI, (coverOpenAngle − 0.6·PI)/N)`. A folha mais recente fica sempre por cima das anteriores e nenhuma passa do ângulo da capa; o ângulo nunca fica abaixo de 0.6·PI.
+- Implementação: `PagePivot_i` existe apenas para as folhas com conteúdo, de cima para baixo a partir de `stackTop`; o `PageStack` encolhe para manter a altura total (e fica oculto se as N folhas forem conteúdo real). A parte móvel da folha (`leafWidth` = 0.200 m) começa no eixo da dobradiça.
 - Coordenadas são locais a BookRoot; posicionamento na cena é responsabilidade do aplicativo.
 
 ## Contatos da mão
@@ -58,8 +63,8 @@ Pontos de referência no espaço local dos respectivos pivôs, em metros:
 
 ## Blender e exportação
 
-Usar Metric, Unit Scale 1. Manter nomes e origens; aplicar escala e rotação das malhas antes de configurar pivôs/rig. Não aplicar localização indiscriminadamente. Exportar GLB com conversão padrão glTF Y-up. Verificar escala unitária, orientação, nomes e pivôs em exportação de teste antes de modelagem detalhada.
+Usar Metric, Unit Scale 1. Manter nomes e origens; aplicar escala e rotação das malhas antes de configurar pivôs/rig. Não aplicar localização indiscriminadamente. Exportar GLB com conversão padrão glTF Y-up. `tools/blender/verify_glb.py` verifica nomes, hierarquia, posição do pivô e escala unitária; `src/objects/AlbumLoader.js` repete a validação no navegador (também rotação identidade de BookRoot/CoverPivot) antes de trocar peças.
 
-## Aceite e limites
+## Situação
 
-Contrato documental; nenhuma mudança na cena, nenhuma modelagem ou animação nesta etapa. O bloco da etapa 02 continua provisório e não usa estas dimensões. A etapa 04 deve ajustar enquadramento à escala métrica. Conferir dimensões, eixo de abertura, faixa fixa e contatos em protótipo antes de animar a mão. Build e validação visual não executados nesta etapa.
+Contrato implementado no livro procedural (etapas 04–10) e no modelo Blender (etapas 11–12). Pendentes: aceite visual com o GLB do Blender e validação dos pontos de contato da mão (etapas 14–16).

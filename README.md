@@ -1,6 +1,6 @@
 # My Portfolio — Liane Heidemann
 
-<img src="assets/badge/project-under-construction-gear-v1.svg">
+<img src="assets/badge/project-under-construction-gear-v1.svg" alt="Projeto em construção">
 
 Portfólio artístico digital interativo de desenhos e poesias, inspirado em um álbum físico de linho bege natural com encadernação por parafusos.
 
@@ -45,45 +45,45 @@ Portfólio artístico digital interativo de desenhos e poesias, inspirado em um 
   <img src="assets/architecture.png" alt="Fluxograma" width="50%">
 </p>
 
-Arquitetura alvo: Blender → GLB → Three.js. Atualmente o livro usa geometria procedural, WebGL, JSON e CanvasTexture, com animações via requestAnimationFrame e controles HTML. A integração GLB substitui as capas, faixa e parafusos quando o modelo é válido; AnimationMixer e a mão com rig são planejados; GSAP é opcional e não está instalado.
+Arquitetura alvo: Blender → GLB → Three.js. Atualmente o livro usa geometria procedural, WebGL, JSON e CanvasTexture, com animações via requestAnimationFrame e controles HTML. A integração GLB substitui as capas, faixa e parafusos quando o modelo é válido; AnimationMixer e a mão com rig são planejados; GSAP é opcional e não está instalado. O mapa de módulos está em [docs/architecture.md](docs/architecture.md).
 
 ## Estrutura atual do projeto
 
-Principais arquivos implementados:
-
 ```text
 my_portfolio/
-├── .github/workflows/
-│   ├── deploy.yml
-│   └── generate-album.yml
-├── assets/                     # Referências visuais
+├── .github/
+│   ├── actions/setup-blender/      # Ação composta: baixa Blender 4.2
+│   └── workflows/
+│       ├── deploy.yml              # Testes, build e GitHub Pages
+│       └── generate-album.yml      # Gera e verifica o GLB
+├── assets/                         # Referências visuais
 ├── docs/
-│   ├── step-by-step.md
-│   └── 3d-contract.md
+│   ├── architecture.md             # Módulos, ciclo de vida, estados
+│   ├── 3d-contract.md              # Medidas, eixos e pivôs
+│   └── step-by-step.md             # Roteiro das etapas
 ├── tools/blender/
-│   ├── create_album.py
+│   ├── create_album.py             # Modelagem procedural no Blender
+│   ├── verify_glb.py               # Verificação estrutural do GLB
 │   └── README.md
 ├── src/
-│   ├── main.js
-│   ├── core/
-│   │   ├── Scene.js
-│   │   ├── Camera.js
-│   │   └── Renderer.js
-│   ├── objects/
-│   │   ├── Book.js
-│   │   └── PageTexture.js
-│   ├── animations/PageDeformation.js
-│   ├── data/
-│   │   ├── artworks.json
-│   │   ├── poems.json
-│   │   └── pages.json
+│   ├── main.js                     # Composição da aplicação
+│   ├── config/dimensions.js        # Fonte única de medidas e movimentos
+│   ├── core/                       # Scene, Camera, Renderer, Viewport
+│   ├── data/                       # JSON de conteúdo + validação (portfolio.js)
+│   ├── objects/                    # Book, AlbumLoader, PageLeaves, PageTexture
+│   ├── animations/                 # PageDeformation, leafLayout, tween
+│   ├── state/BookStateMachine.js   # Estados e limites de navegação
+│   ├── controllers/BookController.js
+│   ├── ui/Controls.js              # Botões e contador acessíveis
+│   ├── interaction/Input.js        # Clique (raycast) e teclado
 │   └── styles/main.css
+├── tests/                          # node:test (npm test)
 ├── index.html
-├── package.json
-└── README.md
+├── package.json / package-lock.json
+└── vite.config.js                  # base /my_portfolio/
 ```
 
-Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas do workflow, disponibilizadas como artefatos quando a geração é bem-sucedida; não são automaticamente versionados. As imagens de referência estão em `assets/`. Verificar licenças antes de reutilizar texturas e modelos.
+Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas do workflow, disponibilizadas como artefatos; não são versionados (`public/models/` está no `.gitignore`). As imagens de referência estão em `assets/`. Verificar licenças antes de reutilizar texturas e modelos.
 
 ## Roadmap
 
@@ -110,6 +110,8 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 - [ ] 18 — Mobile e acessibilidade  
 - [ ] 19 — Revisão final  
 
+Transversal: revisão de erros e modularização do código (etapas 00–12) concluídas, com testes unitários; ver [arquitetura](docs/architecture.md).
+
 ## Desenvolvimento
 
 Requisitos: Node.js compatível com Vite 8 (recomendado Node.js 24 LTS) e npm.
@@ -117,8 +119,14 @@ Requisitos: Node.js compatível com Vite 8 (recomendado Node.js 24 LTS) e npm.
 ```bash
 git clone https://github.com/lianeheidemann/my_portfolio.git
 cd my_portfolio
-npm install
+npm ci
 npm run dev
+```
+
+Testes unitários (sem dependências extras, `node --test`):
+
+```bash
+npm test
 ```
 
 Para gerar e visualizar o build:
@@ -132,17 +140,22 @@ npm run preview
 
 | Workflow | Função |
 | --- | --- |
-| [Deploy Portfolio](https://github.com/lianeheidemann/my_portfolio/actions/workflows/deploy.yml) | Build Vite e publicação no GitHub Pages a cada push na main ou execução manual. |
-| [Generate Blender Album](https://github.com/lianeheidemann/my_portfolio/actions/workflows/generate-album.yml) | Baixa Blender 4.2 oficial com NumPy integrado, gera BLEND e GLB, verifica estrutura e disponibiliza artefatos por 30 dias. Acionado por mudanças nos arquivos de modelagem/workflow ou manualmente. |
+| [Deploy Portfolio](https://github.com/lianeheidemann/my_portfolio/actions/workflows/deploy.yml) | `npm ci`, `npm test`, recuperação do GLB, build Vite e publicação no GitHub Pages a cada push na main ou execução manual. |
+| [Generate Blender Album](https://github.com/lianeheidemann/my_portfolio/actions/workflows/generate-album.yml) | Baixa Blender 4.2 oficial com NumPy integrado (ação `setup-blender`), gera BLEND e GLB, verifica com `verify_glb.py` e disponibiliza artefatos por 30 dias. Acionado por mudanças em `tools/blender/`, na ação ou no workflow, ou manualmente. |
 
 A geração remota não exige Blender local. O deploy recupera o GLB e o aplicativo substitui apenas componentes rígidos, com fallback procedural. Consulte o [guia de geração](tools/blender/README.md).
 
+**Deploy “Cancelled”:** o workflow usa `concurrency: github-pages` com `cancel-in-progress`. Vários pushes seguidos cancelam os deploys anteriores e somente o mais recente publica; um run cancelado nesse caso não é erro.
+
 ## Documentação
 
+- [Arquitetura do código](docs/architecture.md)
 - [Guia incremental de implementação](docs/step-by-step.md)
 - [Contrato geométrico 3D](docs/3d-contract.md)
 - [Modelagem e exportação Blender](tools/blender/README.md)
 
 ## Integração GLB (etapa 12)
 
-O deploy recupera o artefato validado da execução [48109885715](https://github.com/lianeheidemann/my_portfolio/actions/runs/48109885715) e copia apenas `album.glb` para `public/models/` antes do build. Se o artefato expirar, tenta regenerar com Blender 4.2. Se falhar, o site mantém o fallback procedural. O GLB não é versionado na branch. O GLTFLoader preserva o pivô animado e as folhas existentes; não aplica conversão adicional de eixos. Para desenvolvimento local, copie o GLB do ZIP para `public/models/album.glb`. Aceite visual de abrir, fechar e folhear ainda pendente.
+Antes do build, o deploy procura o artefato `album-blender-glb` mais recente e não expirado da branch main, verifica-o com `tools/blender/verify_glb.py` e copia apenas `album.glb` para `public/models/`. Se não houver artefato válido, regenera com Blender 4.2 e verifica novamente; se isso também falhar, o site é publicado com o livro procedural. A origem do modelo aparece no resumo do job.
+
+No navegador, `src/objects/AlbumLoader.js` valida hierarquia, pivô, escala e rotação antes de trocar qualquer peça; o pivô animado da capa e as folhas procedurais são preservados e não há conversão extra de eixos. Para desenvolvimento local, extraia o GLB do ZIP do artefato para `public/models/album.glb`. Aceite visual de abrir, fechar e folhear com o modelo do Blender ainda pendente.

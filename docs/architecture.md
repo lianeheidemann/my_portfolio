@@ -1,0 +1,71 @@
+# Arquitetura do código
+
+Mapa dos módulos em `src/`, do fluxo de inicialização e das regras que cada um respeita. Para medidas e pivôs, consulte o [contrato geométrico](3d-contract.md); para o roteiro das etapas, o [guia incremental](step-by-step.md).
+
+## Princípios
+
+- **Um módulo, uma responsabilidade.** Cada arquivo exporta funções `create*`/`bind*` e não guarda estado global; `main.js` apenas compõe as peças.
+- **Fonte única de medidas.** Toda geometria deriva de `config/dimensions.js`; não repetir números do contrato em outros arquivos.
+- **Estado separado da animação.** `BookStateMachine` decide se uma ação é permitida; `BookController` só anima a ação aceita.
+- **Renderização sob demanda.** Não há loop contínuo: renderiza-se durante animações, após resize, ao carregar texturas/GLB e ao restaurar o contexto WebGL.
+- **Fallback sempre funcional.** O livro procedural é criado primeiro; o GLB substitui só peças rígidas, e só depois de validado.
+
+## Módulos
+
+| Caminho | Responsabilidade |
+| --- | --- |
+| `main.js` | Composição: cria cena, viewport, folhas, estado, controlador, controles e entrada; trata perda/restauração de contexto WebGL e `pagehide`. |
+| `config/dimensions.js` | `dimensions` (contrato), `layout` (derivados: `hingeX`, `stackTop`, `leafThickness`) e `motion` (ângulos e durações). |
+| `core/Scene.js` | Cena, fundo bege, luzes e livro procedural. |
+| `core/Camera.js` | Câmera fixa; FOV ajustado para manter o enquadramento horizontal em telas estreitas. |
+| `core/Renderer.js` | `WebGLRenderer` sRGB; DPR limitado a 2. |
+| `core/Viewport.js` | `render()` (redimensiona o buffer só quando tamanho/DPR mudam) e `requestRender()` (agrupa notificações de resize em um quadro). |
+| `data/*.json` | Conteúdo: obras, poesias e páginas (frente/verso). Exemplos marcados como fictícios. |
+| `data/portfolio.js` | Valida o conteúdo (ids únicos, tipos `artwork`/`poem`/`blank`, referências, limite de folhas) e resolve cada lado da página. |
+| `objects/Book.js` | Livro procedural (fallback) com os nomes e pivôs do contrato. |
+| `objects/AlbumLoader.js` | Carrega `models/album.glb`, valida o contrato e troca BackCover, BindingStrip, FrontCover e parafusos. |
+| `objects/PageLeaves.js` | Cria um `PagePivot_*` por folha, reduz o `PageStack`, aplica texturas; `reset()` e `disposeTextures()`. |
+| `objects/PageTexture.js` | `CanvasTexture` de cada face (título, imagem, metadados, texto); verso girado 180° em UV. |
+| `animations/PageDeformation.js` | Geometria subdividida da folha e curvatura circular que preserva comprimento e UV. |
+| `animations/leafLayout.js` | Ângulo de repouso de cada folha virada (decrescente, abaixo da capa). |
+| `animations/tween.js` | Interpolação por `requestAnimationFrame` com smoothstep, cancelamento e duração zero para `prefers-reduced-motion`. |
+| `state/BookStateMachine.js` | Estados `closed → opening → open ⇄ turning → closing → closed`, `pageIndex`, limites e disponibilidade do contexto. Puro (sem DOM/Three.js). |
+| `controllers/BookController.js` | `toggle()`, `turn(±1)` e `reset()`: anima capa e folhas conforme o estado aceito. |
+| `ui/Controls.js` | Botão abrir/fechar, Voltar/Avançar e contador (`aria-live`, `aria-expanded`). |
+| `interaction/Input.js` | Clique no livro (raycast) e teclado (`←`, `→`, `Esc`). |
+| `styles/main.css` | Palco em tela cheia e estilos dos controles. |
+
+## Ciclo de vida
+
+```text
+main.js
+ ├─ createCatalog(json)                → erro de dados ⇒ mensagem "indisponível"
+ ├─ createScene / Camera / Renderer / Viewport
+ ├─ createPageLeaves(book, content)    → texturas; imagens assíncronas ⇒ requestRender
+ ├─ createBookState + createBookController + createControls + bindInput
+ ├─ viewport.render(); esconde "Portfólio em preparação"
+ ├─ integrateAlbum(book)               → sucesso ⇒ requestRender; falha ⇒ console.warn, fallback mantido
+ ├─ webglcontextlost                   → para render, controller.reset(), bloqueia entrada, mostra aviso
+ ├─ webglcontextrestored               → reativa render e entrada
+ └─ pagehide (não persistido)          → para render, remove observadores, descarta texturas
+```
+
+## Máquina de estados
+
+| Estado | Ações aceitas |
+| --- | --- |
+| `closed` | abrir (botão, clique no livro) |
+| `opening` / `closing` / `turning` | nenhuma (cliques e teclas ignorados) |
+| `open` | avançar/voltar dentro de `0…N`; fechar somente com `pageIndex = 0` (botão ou `Esc`) |
+
+Com o contexto WebGL indisponível, nenhuma ação é aceita até a restauração.
+
+## Testes
+
+`npm test` executa `node --test` em `tests/`, sem dependências extras: máquina de estados, ângulos das folhas, validação de conteúdo, curvatura (pose de repouso, dobradiça fixa, comprimento de arco) e temporização do tween. O deploy roda os testes antes do build.
+
+## Como estender
+
+- **Nova obra/poesia:** adicionar ao JSON correspondente e referenciar em `pages.json`; `npm test` valida as referências.
+- **Nova medida:** alterar `config/dimensions.js` e o [contrato](3d-contract.md) juntos; o GLB precisa ser regenerado se peças rígidas mudarem.
+- **Nova animação (ex.: mão, etapas 14–16):** criar um módulo em `animations/` ou `controllers/` que use `tween` e respeite o estado; não disparar animações a partir de outros objetos 3D.

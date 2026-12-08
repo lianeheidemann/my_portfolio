@@ -8,12 +8,27 @@
 
 Os diagramas técnicos inéditos em [`docs/assets/`](assets/) estão distribuídos nas etapas correspondentes abaixo. São esquemas conceituais, não modelos 3D executáveis. As referências estéticas originais permanecem no [README](../README.md).
 
+## Situação atual
+
+Etapas 00–12 implementadas; o código foi revisado e modularizado (ver [arquitetura](architecture.md)). Onde cada etapa vive hoje:
+
+| Etapas | Módulos |
+|---|---|
+| 01–02 | `index.html`, `vite.config.js`, `src/core/` (Scene, Camera, Renderer, Viewport) |
+| 03–04 | `docs/3d-contract.md`, `src/config/dimensions.js`, `src/objects/Book.js` |
+| 05–06 | `src/state/BookStateMachine.js`, `src/controllers/BookController.js`, `src/ui/Controls.js`, `src/interaction/Input.js` |
+| 07–08 | `src/data/` (JSON + `portfolio.js`), `src/objects/PageLeaves.js`, `src/objects/PageTexture.js` |
+| 09–10 | `src/animations/PageDeformation.js`, `src/animations/leafLayout.js`, `src/animations/tween.js` |
+| 11–12 | `tools/blender/` (create_album, verify_glb), `src/objects/AlbumLoader.js`, workflows |
+
+Próxima etapa: 13. Ao implementá-la, coloque o código novo no módulo correspondente em vez de ampliar `main.js`.
+
 ## Regras para trabalhar com o Claude
 
 1. Execute **apenas uma etapa por mensagem**. Não antecipe recursos de etapas futuras.
 2. Antes de alterar arquivos, inspecione o estado atual do repositório e preserve o que já funciona.
 3. Faça mudanças pequenas; ao terminar, informe arquivos alterados, comandos executados e resultados dos testes.
-4. Não declare uma etapa concluída sem executar `npm run build` (quando disponível) e validar seu critério de aceite.
+4. Não declare uma etapa concluída sem executar `npm test` e `npm run build` e validar seu critério de aceite.
 5. Se houver erro, corrija **somente** o problema encontrado; não reescreva o projeto inteiro.
 6. Após validar, crie um commit com título `feat(step-N): ...` ou `fix(step-N): ...`.
 7. Separe conteúdo (desenhos e poesias) da renderização 3D. Não invente obras, datas, medidas nem versos.
@@ -230,7 +245,7 @@ Cada bloco “Prompt para Claude” pode ser copiado isoladamente. **Só avance 
 
 Antes de concluir **cada** etapa, conferir:
 
-- [ ] `npm run build` passa.
+- [ ] `npm test` e `npm run build` passam.
 - [ ] Console do navegador sem erros novos.
 - [ ] Livro continua centralizado após resize.
 - [ ] Abertura e fechamento sem pivôs deslocados.
@@ -238,6 +253,7 @@ Antes de concluir **cada** etapa, conferir:
 - [ ] Frente/verso das obras não aparecem invertidos.
 - [ ] Nenhum asset depende de caminho absoluto `/` incorreto no GitHub Pages.
 - [ ] Objetos, geometrias, materiais e texturas descartados quando não utilizados.
+- [ ] Medidas novas somente em `src/config/dimensions.js` (e no contrato).
 - [ ] Mudança restrita à etapa atual; registrar o commit.
 
 ## Diagnóstico rápido de conflitos
@@ -252,10 +268,13 @@ Antes de concluir **cada** etapa, conferir:
 | Clique duplo quebra animação | Estado `turning`, lock de input e cancelamento de timelines. |
 | Carregou localmente, falhou no Pages | Vite `base`, caminhos públicos e nomes com diferenças de maiúsculas. |
 | Travamentos no celular | Tamanho do GLB, compressão, sombras, DPR e alocação repetida de texturas. |
+| Deploy aparece como “Cancelled” | Pushes seguidos: `concurrency` cancela o deploy anterior; verifique se o run mais recente passou. |
+| Site sem o modelo do Blender | Resumo do job de deploy (“Album model”); artefato expirado ou `verify_glb.py` falhou → rode Generate Blender Album. |
+| Folha atravessa capa ou outra folha virada | `src/animations/leafLayout.js` e `motion` em `config/dimensions.js`. |
 
 ## Mensagem padrão para iniciar cada nova tarefa no Claude
 
-> Leia `docs/step-by-step.md` e o estado atual do repositório. Implemente **somente a etapa N** e suas dependências mínimas, sem adiantar etapas posteriores. Faça a menor alteração possível. Rode os testes disponíveis e `npm run build`, descreva o resultado, liste os arquivos modificados e só marque concluído se o critério de aceite passar. Se houver bloqueio, pare e explique a causa.
+> Leia `docs/step-by-step.md`, `docs/architecture.md` e o estado atual do repositório. Implemente **somente a etapa N** e suas dependências mínimas, sem adiantar etapas posteriores. Faça a menor alteração possível. Rode `npm test` e `npm run build`, descreva o resultado, liste os arquivos modificados e só marque concluído se o critério de aceite passar. Se houver bloqueio, pare e explique a causa.
 
 ## Marcos de entrega
 
