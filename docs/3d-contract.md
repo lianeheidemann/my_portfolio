@@ -1,6 +1,6 @@
 # Contrato geométrico 3D
 
-Definido na etapa 03 e usado pelo código desde a etapa 04. Todas as medidas abaixo são provisórias, não medições de um álbum físico. No código, a fonte única é [`src/config/dimensions.js`](../src/config/dimensions.js) (`dimensions`, `layout`, `motion`); alterar este documento e esse arquivo juntos. Unidade: metro. Sistema destro. Three.js: X direita, Y cima, Z em direção à borda inferior do álbum. Blender: X direita, Z cima, Y em direção à borda superior. Exportação glTF converte (x,y,z) Blender para (x,z,-y) Three.js; não repetir a conversão no loader.
+Definido na etapa 03 e usado pelo código desde a etapa 04. Todas as medidas abaixo são provisórias, não medições de um álbum físico. No código, a fonte única é [`src/config/dimensions.js`](../src/config/dimensions.js) (`dimensions`, `layout`, `contacts`, `handProxy`, `motion`); alterar este documento e esse arquivo juntos. Unidade: metro. Sistema destro. Three.js: X direita, Y cima, Z em direção à borda inferior do álbum. Blender: X direita, Z cima, Y em direção à borda superior. Exportação glTF converte (x,y,z) Blender para (x,z,-y) Three.js; não repetir a conversão no loader.
 
 ## Dimensões configuráveis
 
