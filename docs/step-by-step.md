@@ -68,7 +68,7 @@ Cada bloco “Prompt para Claude” pode ser copiado isoladamente. **Só avance 
 
 ### Etapa 03 — Contrato geométrico e pivôs
 
-![Geometria e pivôs](assets/02-book-pivots.svg)
+![Geometria e pivôs](assets/03-geometry-pivots.png)
 
 **Depende de:** 02. **Bloqueia o trabalho no Blender.**
 
