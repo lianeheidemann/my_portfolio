@@ -1,9 +1,9 @@
 import { PerspectiveCamera } from 'three';
 
 export function createCamera() {
-  const camera = new PerspectiveCamera(40, 1, 0.1, 100);
-  camera.position.set(3, 5, 6);
-  camera.lookAt(0, 0, 0);
+  const camera = new PerspectiveCamera(40, 1, 0.005, 10);
+  camera.position.set(0.30, 0.50, 0.60);
+  camera.lookAt(0, 0.0105, 0);
   return camera;
 }
 
