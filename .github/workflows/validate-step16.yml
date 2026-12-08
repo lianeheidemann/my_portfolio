@@ -1,4 +1,4 @@
-name: Validate Step 16
+name: Validate Step 16 - GLB and browser
 on:
   workflow_dispatch:
   push:
@@ -49,3 +49,4 @@ jobs:
           name: step16-visual-review
           path: screenshots/
           retention-days: 7
+          if-no-files-found: error
