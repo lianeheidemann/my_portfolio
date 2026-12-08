@@ -1,0 +1,35 @@
+name: Generate Animated Hand
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - 'tools/blender/export_hand.py'
+      - 'tools/blender/verify_hand_glb.py'
+      - '.github/workflows/generate-hand.yml'
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: ./.github/actions/setup-blender
+      - run: blender -b --python-exit-code 1 --python tools/blender/export_hand.py
+      - run: python3 tools/blender/verify_hand_glb.py public/models/hand.glb
+      - uses: actions/upload-artifact@v6
+        with:
+          name: hand-blender-glb
+          path: |
+            public/models/hand.glb
+            public/models/hand_animated.blend
+            tools/blender/sources/hand/LICENSE
+          if-no-files-found: error
+          retention-days: 30
