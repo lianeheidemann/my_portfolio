@@ -1,0 +1,37 @@
+:root {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #43372d;
+  background-color: #e9dcc8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+.portfolio-stage {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.portfolio-stage__placeholder {
+  margin: 0;
+  font-size: clamp(0.9rem, 2.1vw, 1.1rem);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
