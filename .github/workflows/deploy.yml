@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -29,6 +30,17 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Recover validated Blender album
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tmp=$(mktemp -d)
+          gh run download 48109885715 --name album-blender-glb --dir "$tmp"
+          test -s "$tmp/album.glb"
+          mkdir -p public/models
+          cp "$tmp/album.glb" public/models/album.glb
 
       - name: Build
         run: npm run build
