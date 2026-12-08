@@ -20,10 +20,14 @@ Portfólio artístico digital interativo de desenhos e poesias, inspirado em um 
 ![Rigging no Blender](assets/hand-rigging.webp)
 
 ### Deformação das páginas
-![Curvatura da folha](assets/page-deformation.png)
+<p align="center">
+  <img src="assets/page-deformation.png" alt="Curvatura da folha" width="50%">
+</p>
 
 ### Arquitetura tecnológica
-![Fluxograma](assets/architecture.png)
+<p align="center">
+  <img src="assets/architecture.png" alt="Fluxograma" width="50%">
+</p>
 
 Blender → GLB → Three.js. GSAP (opcional) e AnimationMixer para movimentos; JSON e CanvasTexture para conteúdo; HTML para interação.
 
