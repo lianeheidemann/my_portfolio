@@ -5,7 +5,7 @@ await mkdir('screenshots',{recursive:true});
 const browser = await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 try {
  for(const [width,height] of [[900,700],[390,844]]) {
-  const page=await browser.newPage({viewport:{width,height}});
+  const page=await browser.newPage({viewport:{width,height},recordVideo:{dir:'screenshots',size:{width,height}}});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error'||m.text().includes('GLB unavailable'))errors.push(m.text());});
@@ -34,6 +34,9 @@ try {
   await page.waitForFunction(()=>document.querySelector('.portfolio-nav__counter')?.textContent.startsWith('1 /')&&!document.querySelector('.portfolio-nav__button').disabled);
   await shot('forward');
   assert.deepEqual(errors,[]);
+  const video = page.video();
   await page.close();
+  await video.saveAs('screenshots/'+width+'-animation.webm');
+  await video.delete();
  }
 }finally{await browser.close();}
