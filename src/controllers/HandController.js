@@ -106,11 +106,11 @@ export function createHandController({
       return true;
     }
     const completed = await move(0, contacts.retreat, motion.handExitDuration, 'Hand_Exit');
-    if (completed) hand.visible = false;
+    if (completed) { hand.visible = false; render(); }
     return completed;
   }
 
-  function followPage(t, direction) { pageProgress = direction > 0 ? t : 1-t; real?.sample('Hand_TurnPage', t); followCover(); }
+  function followPage(t, direction) { pageProgress = direction > 0 ? t : 1-t; real?.sample('Hand_TurnPage', pageProgress); followCover(); }
   function reset() {
     cancelMove();
     hand.visible = false;
