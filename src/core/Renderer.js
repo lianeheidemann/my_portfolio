@@ -8,7 +8,12 @@ export function createRenderer(container) {
   return renderer;
 }
 
-export function resizeRenderer(renderer, width, height) {
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// DPR is capped at 2 to bound the fill-rate cost on phones.
+export function pixelRatio() {
+  return Math.min(window.devicePixelRatio || 1, 2);
+}
+
+export function resizeRenderer(renderer, width, height, ratio = pixelRatio()) {
+  renderer.setPixelRatio(ratio);
   renderer.setSize(width, height, false);
 }

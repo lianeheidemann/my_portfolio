@@ -1,11 +1,12 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
+import { dimensions } from '../config/dimensions.js';
 
 // BoxGeometry +Y and -Y faces have opposite V directions.
 // Rotate the back artwork 180 degrees in UV space so the turned leaf reads upright.
 export function createPageTexture(side, item, {back=false, width=768, maxAnisotropy=1, onUpdate=()=>{}}={}) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
-  canvas.height = Math.round(width * 0.297 / 0.200);
+  canvas.height = Math.round(width * dimensions.pageDepth / dimensions.leafWidth);
   const ctx = canvas.getContext('2d');
   const h = canvas.height;
   const margin = width * 0.09;
