@@ -1,3 +1,4 @@
+import { createPageGeometry, bendPage } from './animations/PageDeformation.js';
 import { createPageTexture } from './objects/PageTexture.js';
 import artworks from './data/artworks.json';
 import poems from './data/poems.json';
@@ -5,7 +6,7 @@ import pages from './data/pages.json';
 import { createScene } from './core/Scene.js';
 import { createCamera, resizeCamera } from './core/Camera.js';
 import { createRenderer, resizeRenderer } from './core/Renderer.js';
-import { Raycaster, Vector2, Group, Mesh, BoxGeometry, MeshStandardMaterial } from 'three';
+import { Raycaster, Vector2, Group, Mesh, MeshStandardMaterial } from 'three';
 import './styles/main.css';
 
 const app = document.querySelector('#app');
@@ -46,8 +47,8 @@ try {
       materials[face].color.set('#ffffff');
       materials[face].map=resource.texture;
     }
-    const leaf = new Mesh(new BoxGeometry(0.200, leafThickness, 0.297), materials);
-    leaf.position.x = 0.100;
+    const leaf = new Mesh(createPageGeometry(0.200, leafThickness, 0.297), materials);
+    group.userData.geometry = leaf.geometry;
     group.userData.pageId = page.id;
     group.userData.front = page.front;
     group.userData.back = page.back;
@@ -91,6 +92,7 @@ try {
     function tick(now) {
       const t = duration ? Math.min(1,Math.max(0,(now-start)/duration)) : 1;
       leaf.rotation.z = from+(to-from)*t*t*(3-2*t);
+      if (direction > 0) bendPage(leaf.userData.geometry,t);
       render();
       if (t < 1) frame = requestAnimationFrame(tick);
       else {
@@ -169,7 +171,7 @@ try {
     event.preventDefault();
     contextAvailable = false;
     pageIndex = 0;
-    leaves.forEach(leaf => { leaf.rotation.z = 0; });
+    leaves.forEach(leaf => { leaf.rotation.z = 0; bendPage(leaf.userData.geometry,0); });
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     pivot.rotation.z = closedAngle;
