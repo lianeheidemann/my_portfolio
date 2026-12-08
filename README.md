@@ -5,23 +5,23 @@ Portfólio artístico digital interativo de desenhos e poesias, inspirado em um 
 ## Referências visuais
 
 ### Estrutura do livro
-![Vista explodida do álbum](docs/images/book-structure.png)
+![Vista explodida do álbum](assets/book-structure.svg)
 
 ### Materiais
 | Linho bege natural | Papel marfim | Metal escovado |
 | --- | --- | --- |
-| ![Linho](docs/images/linen.jpg) | ![Papel](docs/images/paper.jpg) | ![Metal](docs/images/metal.jpg) |
+| ![Linho](assets/linen.svg) | ![Papel](assets/paper.svg) | ![Metal](assets/metal.svg) |
 
 ### Mão realista e rigging
-![Referência anatômica](docs/images/hand-reference.jpg)
+![Referência anatômica](assets/hand-reference.svg)
 
-![Rigging no Blender](docs/images/hand-rigging.jpg)
+![Rigging no Blender](assets/hand-rigging.svg)
 
 ### Deformação das páginas
-![Curvatura da folha](docs/images/page-deformation.png)
+![Curvatura da folha](assets/page-deformation.svg)
 
 ### Arquitetura tecnológica
-![Fluxograma](docs/images/architecture.png)
+![Fluxograma](assets/architecture.svg)
 
 Blender → GLB → Three.js. GSAP (opcional) e AnimationMixer para movimentos; JSON e CanvasTexture para conteúdo; HTML para interação.
 
@@ -67,7 +67,7 @@ art-portfolio-3d/
 └── README.md
 ```
 
-A árvore representa a estrutura proposta, não arquivos já implementados. O nome da raiz é ilustrativo; o repositório é my_portfolio. As referências visuais devem ser colocadas em docs/images/ com os nomes acima. Verificar licenças antes de publicar ou reutilizar texturas e modelos.
+A árvore representa a estrutura proposta, não arquivos já implementados. O nome da raiz é ilustrativo; o repositório é my_portfolio. As ilustrações vetoriais de documentação já estão em `assets/`. As fotografias e texturas originais devem ser adicionadas separadamente quando disponíveis. Verificar licenças antes de publicar ou reutilizar texturas e modelos.
 
 ## Desenvolvimento
 
