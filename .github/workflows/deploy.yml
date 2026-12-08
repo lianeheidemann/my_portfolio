@@ -37,10 +37,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tmp=$(mktemp -d)
-          gh run download 48109885715 --name album-blender-glb --dir "$tmp"
-          test -s "$tmp/album.glb"
           mkdir -p public/models
-          cp "$tmp/album.glb" public/models/album.glb
+          if gh run download 48109885715 --name album-blender-glb --dir "$tmp" && test -s "$tmp/album.glb"; then
+            cp "$tmp/album.glb" public/models/album.glb
+          else
+            curl --fail --location --retry 2 --connect-timeout 15 --max-time 300 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o "$tmp/blender.tar.xz"
+            tar -xJf "$tmp/blender.tar.xz" -C "$tmp"
+            "$tmp/blender-4.2.0-linux-x64/blender" -b --python-exit-code 1 --python tools/blender/create_album.py -- "$tmp/generated"
+            test -s "$tmp/generated/album.glb"
+            cp "$tmp/generated/album.glb" public/models/album.glb
+          fi
 
       - name: Build
         run: npm run build
