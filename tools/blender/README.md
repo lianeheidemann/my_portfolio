@@ -48,7 +48,7 @@ Unidades métricas, escala 1, conversão glTF Y-up padrão. Hierarquia: BookRoot
 - [x] Confirmar geração e validação estrutural
 - [x] Validar carregamento no Three.js (estrutura e fluxo testados; aceite visual pendente)
 - [x] Etapa 12: integração ao portfólio (aceite visual pendente)
-- [ ] Etapa 13: materiais realistas
+- [x] Etapa 13: materiais realistas (aceite visual pendente)
 
 Na primeira execução o BLEND foi salvo, mas a exportação GLB falhou por ausência de NumPy. A distribuição oficial resolveu a falha; a execução 48109885715 concluiu com sucesso. A etapa 12 integra apenas os componentes rígidos, mantendo as folhas procedurais.
 
@@ -60,7 +60,7 @@ O deploy procura o artefato `album-blender-glb` mais recente e não expirado da 
 
 Fonte: `tools/blender/sources/hand/female_hand.glb` (deep3dstudio, Sketchfab, **CC BY-NC**; consulte `sources/hand/LICENSE`). **Não publicar em portfólio comercial/promocional sem autorização específica do autor.**
 
-O workflow **Generate Hand Rig** roda no `develop`, importa o GLB no Blender 4.2, cria um esqueleto inicial (pulso, palma e três segmentos por dedo), aplica pesos de deformação aproximados e salva `tools/blender/sources/hand/hand_rigged.blend`. Ele também publica o artefato `hand-rigged-blend` com o .blend e o relatório JSON, e tenta versionar os dois arquivos na branch `develop`.
+O workflow **Generate Hand Rig** roda no `develop`, importa o GLB no Blender 4.2, cria um esqueleto inicial (pulso, palma e três segmentos por dedo), aplica pesos de deformação aproximados e salva `tools/blender/sources/hand/hand_rigged.blend`. Ele também publica o artefato `hand-rigged-blend` com o .blend e o relatório JSON, e versiona os dois arquivos na branch `develop`. A execução [48178409500](https://github.com/lianeheidemann/my_portfolio/actions/runs/48178409500) passou: 4.390 vértices, 17 ossos e comprimento nominal de 0,18 m (estimativa provisória).
 
 Execução local equivalente (Blender 4.2 com NumPy):
 
