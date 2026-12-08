@@ -1,0 +1,36 @@
+{
+  "source": "tools/blender/sources/hand/female_hand.glb",
+  "output": "tools/blender/sources/hand/hand_rigged.blend",
+  "license": "CC BY-NC: permission required for commercial use",
+  "vertices": 4390,
+  "armature": "HandRig",
+  "bones": [
+    "Wrist",
+    "Palm",
+    "Thumb_01",
+    "Thumb_02",
+    "Thumb_03",
+    "Index_01",
+    "Index_02",
+    "Index_03",
+    "Middle_01",
+    "Middle_02",
+    "Middle_03",
+    "Ring_01",
+    "Ring_02",
+    "Ring_03",
+    "Pinky_01",
+    "Pinky_02",
+    "Pinky_03"
+  ],
+  "length_axis_flipped": true,
+  "end_vertex_counts": {
+    "low": 204,
+    "high": 1217
+  },
+  "source_extent_in_m": {
+    "longitudinal": 24.30241570247218,
+    "lateral": 11.767571024325381
+  },
+  "status": "initial automatic rig; visual and anatomical acceptance pending"
+}
