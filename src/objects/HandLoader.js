@@ -25,6 +25,7 @@ export async function loadHand(proxy, url) {
   // Index_03 joint (which is on the wrong end of this particular scan).
   const anchor = new Vector3();
   let minX = Infinity;
+  const points = [];
   scene.traverse(o => {
     if (!o.isMesh) return;
     const positions = o.geometry.attributes.position;
@@ -32,9 +33,15 @@ export async function loadHand(proxy, url) {
       const v = new Vector3().fromBufferAttribute(positions,i);
       o.localToWorld(v);
       v.applyQuaternion(group.quaternion);
-      if(v.x<minX){minX=v.x;anchor.copy(v);}
+      points.push(v);
+      if(v.x<minX) minX=v.x;
     }
   });
+  // Use the centroid of the finger-end region rather than a single outlier.
+  const end = points.filter(v=>v.x<minX+0.012);
+  for(const v of end) anchor.add(v);
+  anchor.divideScalar(end.length);
+  // The visible fingers must be at the contact, with the wrist outside.
   group.position.copy(anchor).negate();
   proxy.add(group);
   const mixer = new AnimationMixer(scene);
