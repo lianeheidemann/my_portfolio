@@ -6,31 +6,31 @@
 
 ## Ilustrações para implementação
 
-Estas imagens vetoriais são **referências explicativas**, não modelos 3D finalizados nem fotografias/texturas PBR de produção. Estão na pasta [`assets/`](../assets/).
+Estas imagens são **referências visuais**, não modelos 3D finalizados nem conjuntos completos de texturas PBR de produção. Estão na pasta [`assets/`](../assets/).
 
 ### Componentes físicos e pivôs — etapas 03, 04, 11 e 12
 
-![Estrutura modular do álbum](../assets/book-structure.svg)
+![Estrutura modular do álbum](../assets/book-structure.png)
 
 ### Materiais e acabamento — etapa 13
 
 | Linho | Papel | Metal |
 | --- | --- | --- |
-| ![Amostra ilustrativa de linho bege](../assets/linen.svg) | ![Amostra ilustrativa de papel marfim](../assets/paper.svg) | ![Amostra ilustrativa de metal escovado](../assets/metal.svg) |
+| ![Amostra ilustrativa de linho bege](../assets/linen.webp) | ![Amostra ilustrativa de papel marfim](../assets/paper.webp) | ![Amostra ilustrativa de metal escovado](../assets/metal.webp) |
 
 ### Deformação da página — etapas 09 e 10
 
-![Malha de folha com curvatura procedural](../assets/page-deformation.svg)
+![Malha de folha com curvatura procedural](../assets/page-deformation.png)
 
 ### Mão e rigging — etapas 14 a 16
 
-![Referência ilustrativa de gesto manual](../assets/hand-reference.svg)
+![Referência ilustrativa de gesto manual](../assets/hand-reference.webp)
 
-![Ilustração do esqueleto de animação de mão](../assets/hand-rigging.svg)
+![Ilustração do esqueleto de animação de mão](../assets/hand-rigging.webp)
 
 ### Fluxo da arquitetura — visão geral
 
-![Arquitetura da aplicação 3D](../assets/architecture.svg)
+![Arquitetura da aplicação 3D](../assets/architecture.png)
 
 ## Regras para trabalhar com o Claude
 
