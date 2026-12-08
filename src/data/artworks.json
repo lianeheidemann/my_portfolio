@@ -1,0 +1,12 @@
+[
+  {
+    "id": "art-demo",
+    "title": "Exemplo fictício — desenho",
+    "technique": null,
+    "year": null,
+    "dimensions": null,
+    "description": "Registro de teste, não é obra da artista.",
+    "imagePath": null,
+    "fictional": true
+  }
+]
