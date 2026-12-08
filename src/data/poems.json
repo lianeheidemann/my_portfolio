@@ -1,0 +1,10 @@
+[
+  {
+    "id": "poem-demo",
+    "title": "Exemplo fictício — poesia",
+    "text": null,
+    "year": null,
+    "description": "Registro de teste, sem versos autorais.",
+    "fictional": true
+  }
+]
