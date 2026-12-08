@@ -74,3 +74,8 @@ Com o contexto WebGL indisponível, nenhuma ação é aceita até a restauraçã
 - **Nova obra/poesia:** adicionar ao JSON correspondente e referenciar em `pages.json`; `npm test` valida as referências.
 - **Nova medida:** alterar `config/dimensions.js` e o [contrato](3d-contract.md) juntos; o GLB precisa ser regenerado se peças rígidas mudarem.
 - **Nova animação (ex.: mão, etapas 14–16):** criar um módulo em `animations/` ou `controllers/` que use `tween` e respeite o estado; não disparar animações a partir de outros objetos 3D.
+
+
+### Etapa 16 — integração experimental
+
+`HandLoader.js` carrega os quatro clipes com AnimationMixer; `SequenceController.js` coordena fases canceláveis do folheamento. Para teste local não comercial, extraia `hand.glb` do artefato para `public/models/`, execute `npm run dev` e acrescente `?realHand=1` à URL local. O modelo restrito não é recuperado pelo deploy. Testes de integração, alinhamento anatômico e aceite visual pendentes.
