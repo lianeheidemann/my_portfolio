@@ -8,10 +8,12 @@ import { createCamera } from './core/Camera.js';
 import { createRenderer } from './core/Renderer.js';
 import { createViewport } from './core/Viewport.js';
 import { createPageLeaves } from './objects/PageLeaves.js';
+import { createHand } from './objects/Hand.js';
 import { integrateAlbum } from './objects/AlbumLoader.js';
 import { createBookMaterials } from './objects/Materials.js';
 import { createBookState, states } from './state/BookStateMachine.js';
 import { createBookController } from './controllers/BookController.js';
+import { createHandController } from './controllers/HandController.js';
 import { createControls } from './ui/Controls.js';
 import { bindInput } from './interaction/Input.js';
 import './styles/main.css';
@@ -27,6 +29,8 @@ function showStatus(message) {
 try {
   const content = createCatalog({artworks, poems, pages}, {maxLeaves: dimensions.referenceLeafCount});
   const scene = createScene();
+  const hand = createHand();
+  scene.add(hand);
   const camera = createCamera();
   const renderer = createRenderer(app);
   const viewport = createViewport({container: app, scene, camera, renderer});
@@ -46,10 +50,16 @@ try {
 
   let controls = null;
   const state = createBookState(pageLeaves.leaves.length, {onChange: snapshot => controls?.sync(snapshot)});
+  const handController = createHandController({
+    hand,
+    coverPivot: book.getObjectByName('CoverPivot'),
+    render: viewport.render
+  });
   const controller = createBookController({
     state,
     coverPivot: book.getObjectByName('CoverPivot'),
     leaves: pageLeaves.leaves,
+    handController,
     render: viewport.render,
     onToggled: () => controls.focusToggle()
   });
@@ -105,6 +115,7 @@ try {
     viewport.dispose();
     pageLeaves.disposeTextures();
     bookMaterials.dispose();
+    handController.dispose();
   }, {once: true});
 } catch (error) {
   showStatus('Visualização 3D indisponível neste navegador.');

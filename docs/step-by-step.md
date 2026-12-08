@@ -24,7 +24,8 @@ Os diagramas em [`docs/assets/`](assets/) são esquemas conceituais, não modelo
 | 09–10 | Concluídas | `src/animations/PageDeformation.js`, `src/animations/leafLayout.js`, `src/animations/tween.js` |
 | 11–12 | Concluídas (aceite visual com o GLB pendente) | `tools/blender/` (create_album, verify_glb), `src/objects/AlbumLoader.js`, workflows |
 | **13** | **Concluída** | `src/objects/Materials.js`, `public/textures/`, `public/LICENSES.md` |
-| 14–19 | Pendentes | ver abaixo |
+| **14** | **Concluída** | `src/objects/Hand.js`, `src/controllers/HandController.js`, `contacts` |
+| 15–19 | Pendentes | ver abaixo |
 
 Mapa completo dos módulos: [architecture.md](architecture.md). Medidas, eixos e pivôs: [3d-contract.md](3d-contract.md).
 

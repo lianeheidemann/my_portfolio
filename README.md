@@ -89,7 +89,7 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 
 ## Roadmap
 
-14 de 20 etapas implementadas ou documentadas; testes visuais ainda pendentes. As marcações indicam implementação, não certificação de aceite.
+15 de 20 etapas implementadas ou documentadas; testes visuais ainda pendentes. As marcações indicam implementação, não certificação de aceite.
 
 - [x] 00 — Inspeção  
 - [x] 01 — Base do aplicativo  
@@ -105,7 +105,7 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 - [x] 11 — Modelagem no Blender (exportação e estrutura verificadas)  
 - [x] 12 — Integração GLB (aceite visual pendente)  
 - [x] 13 — Materiais realistas (aceite visual pendente)
-- [ ] 14 — Mão provisória  
+- [x] 14 — Mão provisória (aceite visual pendente)
 - [ ] 15 — Mão realista com rig  
 - [ ] 16 — Sincronização das animações  
 - [ ] 17 — Conteúdo autoral  

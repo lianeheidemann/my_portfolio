@@ -54,12 +54,13 @@ Vista superior (Y positivo)
 
 ## Contatos da mão
 
-Pontos de referência no espaço local dos respectivos pivôs, em metros:
-- CoverGrip: (0.205, 0.003, 0.09), sobre a capa móvel, próximo à borda livre.
-- PageGrip: (0.195, 0, 0.12), próximo ao canto inferior direito da folha móvel.
-- Aproximação: 0.06 m acima do ponto de contato em Y do livro fechado.
-- Afastamento: 0.08 m acima do ponto de soltura.
-- Durante a animação, converter o contato local em coordenadas mundiais; na folha deformada usar a posição efetivamente deformada. Pontos são alvos de referência, não poses definitivas de dedos.
+Pontos de referência no espaço local dos respectivos pivôs, em metros. A fonte única dos valores é `contacts` em `src/config/dimensions.js`:
+- CoverGrip: (0.205, 0.003, 0.09), local a `CoverPivot`, sobre a capa móvel, próximo à borda livre.
+- PageGrip: (0.195, 0, 0.12), local a cada `PagePivot`, próximo ao canto inferior direito da folha móvel.
+- Aproximação: 0.06 m acima do ponto de contato no eixo Y do mundo.
+- Afastamento: 0.08 m acima do ponto de soltura no eixo Y do mundo.
+- Durante abertura e fechamento, converter o contato local da capa em coordenadas mundiais a cada quadro para a mão acompanhar a rotação. Na folha deformada, a etapa 16 usará a posição efetivamente deformada. Pontos são alvos de referência, não poses definitivas de dedos.
+- A mão provisória usa primitivas com proporções relativas a `coverWidth`, centralizadas em `handProxy` no mesmo arquivo de configuração; ela fica oculta com `prefers-reduced-motion`.
 
 ## Blender e exportação
 
@@ -67,4 +68,4 @@ Usar Metric, Unit Scale 1. Manter nomes e origens; aplicar escala e rotação da
 
 ## Situação
 
-Contrato implementado no livro procedural (etapas 04–10) e no modelo Blender (etapas 11–12). Pendentes: aceite visual com o GLB do Blender e validação dos pontos de contato da mão (etapas 14–16).
+Contrato implementado no livro procedural (etapas 04–10) e no modelo Blender (etapas 11–12). A etapa 14 usa os pontos de contato para uma mão provisória; aceite visual com o GLB e validação física dos contatos continuam pendentes.
