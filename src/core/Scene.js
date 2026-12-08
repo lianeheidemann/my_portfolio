@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createBook } from '../objects/Book.js';
 
 export function createScene() {
   const scene = new THREE.Scene();
@@ -7,11 +8,6 @@ export function createScene() {
   const key = new THREE.DirectionalLight(0xfff4e4, 2.2);
   key.position.set(-3, 6, 4);
   scene.add(key);
-  const block = new THREE.Mesh(
-    new THREE.BoxGeometry(2, 0.35, 2.7),
-    new THREE.MeshStandardMaterial({ color: '#b9a487', roughness: 0.85 })
-  );
-  block.name = 'Placeholder';
-  scene.add(block);
+  scene.add(createBook());
   return scene;
 }
