@@ -98,6 +98,8 @@ def main():
     arm_data = bpy.data.armatures.new("FemaleHand_Armature")
     armature = bpy.data.objects.new("HandRig", arm_data)
     bpy.context.collection.objects.link(armature)
+    bpy.ops.object.select_all(action="DESELECT")
+    armature.select_set(True)
     bpy.context.view_layer.objects.active = armature
     bpy.ops.object.mode_set(mode="EDIT")
 
