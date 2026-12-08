@@ -165,6 +165,7 @@ try {
   }
   readyToRender = true;
   render();
+  status.hidden = true;
   window.addEventListener('pagehide', event=>{if(!event.persisted){readyToRender=false;pageTextures.forEach(resource=>resource.dispose());}}, {once:true});
   const observer = new ResizeObserver(render);
   observer.observe(app);
