@@ -1,3 +1,6 @@
+import artworks from './data/artworks.json';
+import poems from './data/poems.json';
+import pages from './data/pages.json';
 import { createScene } from './core/Scene.js';
 import { createCamera, resizeCamera } from './core/Camera.js';
 import { createRenderer, resizeRenderer } from './core/Renderer.js';
@@ -13,21 +16,29 @@ try {
   const renderer = createRenderer(app);
   const book = scene.getObjectByName('BookRoot');
   const pivot = book.getObjectByName('CoverPivot');
-  // Two flat test leaves replace the upper two reference layers.
+  // Data-driven flat test leaves; content textures arrive in step 08.
+  const catalog = {artwork: new Map(artworks.map(item => [item.id,item])), poem: new Map(poems.map(item => [item.id,item]))};
+  for (const page of pages) for (const side of [page.front,page.back]) {
+    if (side.type !== 'blank' && !catalog[side.type]?.has(side.contentId)) throw new Error('Invalid page reference: '+page.id);
+  }
+  if (pages.length > 30) throw new Error('Page count exceeds reference stack');
   const stack = book.getObjectByName('PageStack');
   const leafThickness = 0.015 / 30;
-  stack.scale.y = 28 / 30;
-  stack.position.y -= leafThickness;
-  const leaves = Array.from({length:2}, (_, i) => {
+  stack.scale.y = (30-pages.length) / 30;
+  stack.position.y -= pages.length*leafThickness/2;
+  const leaves = pages.map((page, i) => {
     const group = new Group();
     group.name = 'PagePivot_' + (29-i);
     group.position.set(-0.095, 0.018-(i+0.5)*leafThickness, 0);
     const materials = Array.from({length:6}, (_, face) => new MeshStandardMaterial({
-      color: face === 2 ? ['#fff5dc','#e3eee5'][i] : face === 3 ? ['#e6d5c2','#dce3f1'][i] : '#e5ddcb',
+      color: face === 2 ? page.front.color : face === 3 ? page.back.color : '#e5ddcb',
       roughness: 0.95
     }));
     const leaf = new Mesh(new BoxGeometry(0.200, leafThickness, 0.297), materials);
     leaf.position.x = 0.100;
+    group.userData.pageId = page.id;
+    group.userData.front = page.front;
+    group.userData.back = page.back;
     group.add(leaf);
     book.add(group);
     return group;
