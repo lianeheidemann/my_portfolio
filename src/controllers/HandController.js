@@ -47,9 +47,16 @@ export function createHandController({
       const k = -0.42 * Math.sin(Math.PI * pageProgress) / pivot.userData.geometry.userData.width;
       if (Math.abs(k)>1e-7) point = [Math.sin(k*grip[0])/k,(1-Math.cos(k*grip[0]))/k,grip[2]];
     }
-    hand.position.copy(contactWorldPosition(pivot, point, offset, worldContact));
+    // Keep the palm above the moving surface, not inside the paper.
+    const clearance = real ? 0.012 : 0;
+    const normal = new Vector3(0,1,0).applyQuaternion(pivot.getWorldQuaternion(new Quaternion()));
+    hand.position.copy(contactWorldPosition(pivot, point, offset, worldContact)).addScaledVector(normal, clearance);
     pivot.getWorldQuaternion(worldRotation);
     hand.quaternion.copy(worldRotation);
+    if (real && pivot !== coverPivot) {
+      const tangent = -0.42 * Math.sin(Math.PI * pageProgress) * grip[0] / pivot.userData.geometry.userData.width;
+      hand.quaternion.multiply(new Quaternion().setFromAxisAngle(new Vector3(0,0,1), tangent));
+    }
     hand.updateMatrixWorld(true);
     render();
   }
@@ -88,6 +95,7 @@ export function createHandController({
   async function enterCover() {
     if (prefersReducedMotion()) return false;
     hand.visible = true;
+    real?.sample('Hand_Enter', 0);
     placeAt(contacts.approach + contacts.retreat);
     return move(contacts.approach + contacts.retreat, contacts.approach, motion.handEnterDuration, 'Hand_Enter');
   }
@@ -106,11 +114,11 @@ export function createHandController({
       return true;
     }
     const completed = await move(0, contacts.retreat, motion.handExitDuration, 'Hand_Exit');
-    if (completed) hand.visible = false;
+    if (completed) { hand.visible = false; render(); }
     return completed;
   }
 
-  function followPage(t, direction) { pageProgress = direction > 0 ? t : 1-t; real?.sample('Hand_TurnPage', t); followCover(); }
+  function followPage(t, direction) { pageProgress = direction > 0 ? t : 1-t; real?.sample('Hand_TurnPage', pageProgress); followCover(); }
   function reset() {
     cancelMove();
     hand.visible = false;

@@ -1,0 +1,52 @@
+name: Validate Step 16 - GLB and browser
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/validate-step16.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Recover verified hand for noncommercial visual tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48179107272 -n hand-blender-glb -D /tmp/hand
+          mkdir -p public/models
+          cp "$(find /tmp/hand -name hand.glb -print -quit)" public/models/hand.glb
+          python3 tools/blender/verify_hand_glb.py public/models/hand.glb
+      - name: Recover album
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/generate-album.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')
+          gh run download "$run" -n album-blender-glb -D /tmp/album
+          cp "$(find /tmp/album -name album.glb -print -quit)" public/models/album.glb
+          python3 tools/blender/verify_glb.py public/models/album.glb
+      - name: Browser screenshots
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          npm run dev -- --host 127.0.0.1 > /tmp/vite.log 2>&1 &
+          node tests/visual-step16.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: step16-visual-review
+          path: screenshots/
+          retention-days: 7
+          if-no-files-found: error

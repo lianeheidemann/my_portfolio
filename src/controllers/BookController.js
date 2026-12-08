@@ -58,20 +58,11 @@ export function createBookController({
     const to = transition.opening ? motion.coverOpenAngle : motion.coverClosedAngle;
     const useHand = Boolean(handController) && !prefersReducedMotion();
     handController?.selectCover?.();
-    if (useHand) {
-      await handController.enterCover();
-      if (run !== sequence) return false;
-      await handController.touchCover();
-      if (run !== sequence) return false;
-    }
-    const coverFinished = await animateCover(to, run, useHand);
-    if (!coverFinished || run !== sequence) return false;
-    if (useHand) {
-      handController.followCover();
-      await handController.exitCover();
-      if (run !== sequence) return false;
-    }
+    const animate = () => animateCover(to, run, useHand);
+    const phases = useHand ? [handController.enterCover, handController.touchCover, animate, handController.exitCover] : [animate];
+    if (!await timeline.run(phases) || run !== sequence) return false;
     state.finishToggle();
+    render();
     onToggled();
     return true;
   }

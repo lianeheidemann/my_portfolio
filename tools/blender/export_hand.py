@@ -34,12 +34,13 @@ for name, keys in clips.items():
             bone.rotation_mode = "XYZ"
             bone.rotation_euler = (0, 0, 0)
             bone.location = (0, 0, 0)
-        wrist.location = up * lift
+        wrist.location = (0, 0, 0)  # Runtime controller owns approach and retreat.
         wrist.keyframe_insert("location", frame=frame)
         for finger in fingers:
             for i in range(1, 4):
                 bone = rig.pose.bones[f"{finger}_{i:02d}"]
-                factor = (.55 if finger == "Thumb" else 1) * (1 if i == 1 else .75)
+                # Conservative FK until the scan's heuristic weights are reviewed.
+                factor = (.40 if finger == "Thumb" else .65 if finger == "Index" else .25) * (1 if i == 1 else .5)
                 bone.rotation_euler.x = math.radians(curl * factor)
                 bone.keyframe_insert("rotation_euler", frame=frame)
     data.action = None
