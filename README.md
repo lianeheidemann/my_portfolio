@@ -112,7 +112,7 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 
 ## Desenvolvimento
 
-Requisitos: Node.js compatível com Vite 8 (recomendado Node.js 22.12+ da série 22) e npm.
+Requisitos: Node.js compatível com Vite 8 (recomendado Node.js 24 LTS) e npm.
 
 ```bash
 git clone https://github.com/lianeheidemann/my_portfolio.git
