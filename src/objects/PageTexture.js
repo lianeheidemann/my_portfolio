@@ -13,8 +13,8 @@ export function createPageTexture(side, item, {back=false, width=768, maxAnisotr
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = Math.min(4,maxAnisotropy);
-  // Back face already reverses V; horizontal reflection corrects reading after Z rotation.
-  if (back) { texture.repeat.x = -1; texture.offset.x = 1; }
+  // The turned bottom face reverses both reading axes relative to the front.
+  if (back) { texture.center.set(0.5, 0.5); texture.rotation = Math.PI; }
   let disposed = false;
   let image = null;
   function lines(text, y, size, limit) {
