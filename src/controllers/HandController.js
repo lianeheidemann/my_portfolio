@@ -29,15 +29,26 @@ export function createHandController({
   cancelFrame
 }) {
   let active = null;
+  let real = null;
+  let pivot = coverPivot, grip = contacts.coverGrip;
+  let pageProgress = 0;
+  function attach(model) { if (hand.visible) { model.dispose(); return; } real?.dispose(); real = model; }
+  function selectPage(leaf) { pivot = leaf; grip = contacts.pageGrip; pageProgress = 0; }
+  function selectCover() { pivot = coverPivot; grip = contacts.coverGrip; }
   let resolveActive = null;
   const worldRotation = new Quaternion();
   const worldContact = new Vector3();
   hand.visible = false;
 
   function placeAt(offset) {
-    coverPivot.updateWorldMatrix(true, false);
-    hand.position.copy(contactWorldPosition(coverPivot, contacts.coverGrip, offset, worldContact));
-    coverPivot.getWorldQuaternion(worldRotation);
+    pivot.updateWorldMatrix(true, false);
+    let point = grip;
+    if (pivot !== coverPivot) {
+      const k = -0.42 * Math.sin(Math.PI * pageProgress) / pivot.userData.geometry.userData.width;
+      if (Math.abs(k)>1e-7) point = [Math.sin(k*grip[0])/k,(1-Math.cos(k*grip[0]))/k,grip[2]];
+    }
+    hand.position.copy(contactWorldPosition(pivot, point, offset, worldContact));
+    pivot.getWorldQuaternion(worldRotation);
     hand.quaternion.copy(worldRotation);
     hand.updateMatrixWorld(true);
     render();
@@ -51,13 +62,14 @@ export function createHandController({
     resolve?.(false);
   }
 
-  function move(from, to, duration) {
+  function move(from, to, duration, clip) {
     cancelMove();
     return new Promise(resolve => {
       resolveActive = resolve;
       active = tween({
         duration: prefersReducedMotion() ? 0 : duration,
         onUpdate(_eased, t) {
+          real?.sample(clip, t);
           placeAt(interpolateHandOffset(from, to, t));
         },
         onComplete() {
@@ -77,11 +89,11 @@ export function createHandController({
     if (prefersReducedMotion()) return false;
     hand.visible = true;
     placeAt(contacts.approach + contacts.retreat);
-    return move(contacts.approach + contacts.retreat, contacts.approach, motion.handEnterDuration);
+    return move(contacts.approach + contacts.retreat, contacts.approach, motion.handEnterDuration, 'Hand_Enter');
   }
 
   function touchCover() {
-    return move(contacts.approach, 0, motion.handTouchDuration);
+    return move(contacts.approach, 0, motion.handTouchDuration, 'Hand_GripCover');
   }
 
   function followCover() {
@@ -93,11 +105,12 @@ export function createHandController({
       hand.visible = false;
       return true;
     }
-    const completed = await move(0, contacts.retreat, motion.handExitDuration);
+    const completed = await move(0, contacts.retreat, motion.handExitDuration, 'Hand_Exit');
     if (completed) hand.visible = false;
     return completed;
   }
 
+  function followPage(t, direction) { pageProgress = direction > 0 ? t : 1-t; real?.sample('Hand_TurnPage', t); followCover(); }
   function reset() {
     cancelMove();
     hand.visible = false;
@@ -105,6 +118,7 @@ export function createHandController({
 
   function dispose() {
     reset();
+    real?.dispose(); real = null;
     hand.traverse(object => {
       if (!object.isMesh) return;
       object.geometry.dispose();
@@ -112,5 +126,5 @@ export function createHandController({
     });
   }
 
-  return {enterCover, touchCover, followCover, exitCover, reset, dispose};
+  return {attach, selectPage, selectCover, followPage, enterCover, touchCover, followCover, exitCover, reset, dispose};
 }
