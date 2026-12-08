@@ -10,7 +10,9 @@ Estas imagens são **referências visuais**, não modelos 3D finalizados nem con
 
 ### Componentes físicos e pivôs — etapas 03, 04, 11 e 12
 
-![Estrutura modular do álbum](../assets/book-structure.png)
+<p align="center">
+  <img src="../assets/book-structure.png" alt="Estrutura modular do álbum" width="70%">
+</p>
 
 ### Materiais e acabamento — etapa 13
 
