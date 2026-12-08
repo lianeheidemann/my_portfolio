@@ -175,3 +175,8 @@ No navegador, `src/objects/AlbumLoader.js` valida hierarquia, pivô, escala e ro
 
 
 Registro da etapa 15 (08/12/2026): [workflow 48179107272](https://github.com/lianeheidemann/my_portfolio/actions/runs/48179107272) aprovado, quatro clipes e GLB ≤ 2 MB verificados, aceite visual informado pela autora. Uso em testes não comerciais; publicação e recuperação pelo deploy permanecem bloqueadas até confirmação da licença.
+
+
+### Etapa 16 — integração experimental
+
+`HandLoader.js` carrega os quatro clipes com AnimationMixer; `SequenceController.js` coordena fases canceláveis do folheamento. Para teste local não comercial, extraia `hand.glb` do artefato para `public/models/`, execute `npm run dev` e acrescente `?realHand=1` à URL local. O modelo restrito não é recuperado pelo deploy. Testes de integração, alinhamento anatômico e aceite visual pendentes.
