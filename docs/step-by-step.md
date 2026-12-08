@@ -6,33 +6,7 @@
 
 ## Ilustrações para implementação
 
-Estas imagens são **referências visuais**, não modelos 3D finalizados nem conjuntos completos de texturas PBR de produção. Estão na pasta [`assets/`](../assets/).
-
-### Componentes físicos e pivôs — etapas 03, 04, 11 e 12
-
-<p align="center">
-  <img src="../assets/book-structure.png" alt="Estrutura modular do álbum" width="70%">
-</p>
-
-### Materiais e acabamento — etapa 13
-
-| Linho | Papel | Metal |
-| --- | --- | --- |
-| ![Amostra ilustrativa de linho bege](../assets/linen.webp) | ![Amostra ilustrativa de papel marfim](../assets/paper.webp) | ![Amostra ilustrativa de metal escovado](../assets/metal.webp) |
-
-### Deformação da página — etapas 09 e 10
-
-![Malha de folha com curvatura procedural](../assets/page-deformation.png)
-
-### Mão e rigging — etapas 14 a 16
-
-![Referência ilustrativa de gesto manual](../assets/hand-reference.webp)
-
-![Ilustração do esqueleto de animação de mão](../assets/hand-rigging.webp)
-
-### Fluxo da arquitetura — visão geral
-
-![Arquitetura da aplicação 3D](../assets/architecture.png)
+Os diagramas técnicos inéditos em [`docs/assets/`](assets/) estão distribuídos nas etapas correspondentes abaixo. São esquemas conceituais, não modelos 3D executáveis. As referências estéticas originais permanecem no [README](../README.md).
 
 ## Regras para trabalhar com o Claude
 
@@ -82,6 +56,9 @@ Cada bloco “Prompt para Claude” pode ser copiado isoladamente. **Só avance 
 **Aceite:** `npm install`, `npm run dev` e `npm run build` funcionam; página sem erros no console.
 
 ### Etapa 02 — Fundo e câmera
+
+![Cena e câmera](assets/01-scene-camera.svg)
+
 **Depende de:** 01.
 
 **Prompt para Claude:**
@@ -90,6 +67,9 @@ Cada bloco “Prompt para Claude” pode ser copiado isoladamente. **Só avance 
 **Aceite:** cena centralizada em desktop e celular; sem distorção após redimensionar.
 
 ### Etapa 03 — Contrato geométrico e pivôs
+
+![Geometria e pivôs](assets/02-book-pivots.svg)
+
 **Depende de:** 02. **Bloqueia o trabalho no Blender.**
 
 **Prompt para Claude:**
@@ -106,6 +86,9 @@ Cada bloco “Prompt para Claude” pode ser copiado isoladamente. **Só avance 
 **Aceite:** componentes posicionados corretamente; pivô da capa independente do bloco de folhas.
 
 ### Etapa 05 — Máquina de estados e abertura
+
+![Máquina de estados](assets/03-state-machine.svg)
+
 **Depende de:** 04.
 
 **Prompt para Claude:**
@@ -122,6 +105,9 @@ Cada bloco “Prompt para Claude” pode ser copiado isoladamente. **Só avance 
 **Aceite:** não há saltos, duplicações, páginas invertidas ou cliques concorrentes.
 
 ### Etapa 07 — Modelo de dados do portfólio
+
+![Conteúdo e UV](assets/04-page-content.svg)
+
 **Depende de:** 06.
 
 **Prompt para Claude:**
@@ -138,6 +124,9 @@ Cada bloco “Prompt para Claude” pode ser copiado isoladamente. **Só avance 
 **Aceite:** texto e imagens nítidos, sem espelhamento; ausência de vazamento crescente de memória ao folhear.
 
 ### Etapa 09 — Curvatura procedural
+
+![Curvatura procedural](assets/05-page-bending.svg)
+
 **Depende de:** 08.
 
 **Prompt para Claude:**
@@ -154,6 +143,9 @@ Cada bloco “Prompt para Claude” pode ser copiado isoladamente. **Só avance 
 **Aceite:** sequência avançar → voltar recupera exatamente o mesmo par de páginas.
 
 ### Etapa 11 — Blender: modelo do álbum
+
+![Integração GLB](assets/06-blender-integration.svg)
+
 **Depende de:** 03–10.
 
 **Prompt para Claude:**
@@ -170,6 +162,9 @@ Cada bloco “Prompt para Claude” pode ser copiado isoladamente. **Só avance 
 **Aceite:** abrir, fechar e folhear continuam funcionando após a substituição.
 
 ### Etapa 13 — Materiais realistas
+
+![Materiais PBR](assets/07-pbr-materials.svg)
+
 **Depende de:** 12.
 
 **Prompt para Claude:**
@@ -178,6 +173,9 @@ Cada bloco “Prompt para Claude” pode ser copiado isoladamente. **Só avance 
 **Aceite:** aparência próxima à referência; nenhuma regressão funcional; texturas sem brilho excessivo.
 
 ### Etapa 14 — Mão provisória e pontos de contato
+
+![Sincronização da mão](assets/08-hand-timeline.svg)
+
 **Depende de:** 03, 12 e 13.
 
 **Prompt para Claude:**
@@ -210,6 +208,9 @@ Cada bloco “Prompt para Claude” pode ser copiado isoladamente. **Só avance 
 **Aceite:** nenhuma arte ou poesia fictícia é apresentada como original; páginas legíveis.
 
 ### Etapa 18 — Mobile e acessibilidade
+
+![Mobile e publicação](assets/09-mobile-deploy.svg)
+
 **Depende de:** 17.
 
 **Prompt para Claude:**
