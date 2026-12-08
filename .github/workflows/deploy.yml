@@ -11,6 +11,7 @@ permissions:
   pages: write
   id-token: write
 
+# A newer push supersedes a queued/running deploy (shown as "Cancelled").
 concurrency:
   group: github-pages
   cancel-in-progress: true
@@ -29,24 +30,53 @@ jobs:
           node-version: 24
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Recover validated Blender album
+      - name: Test
+        run: npm test
+
+      # The site works without the GLB (procedural fallback). Prefer the newest
+      # unexpired artifact from "Generate Blender Album"; otherwise regenerate.
+      - name: Recover Blender album artifact
+        id: album
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=album-blender-glb&per_page=20" \
+            --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main")][0].workflow_run.id // empty')
+          test -n "$run_id"
           tmp=$(mktemp -d)
+          gh run download "$run_id" --name album-blender-glb --dir "$tmp"
+          python3 tools/blender/verify_glb.py "$tmp/album.glb"
           mkdir -p public/models
-          if gh run download 48109885715 --name album-blender-glb --dir "$tmp" && test -s "$tmp/album.glb"; then
-            cp "$tmp/album.glb" public/models/album.glb
-          else
-            curl --fail --location --retry 2 --connect-timeout 15 --max-time 300 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o "$tmp/blender.tar.xz"
-            tar -xJf "$tmp/blender.tar.xz" -C "$tmp"
-            "$tmp/blender-4.2.0-linux-x64/blender" -b --python-exit-code 1 --python tools/blender/create_album.py -- "$tmp/generated"
-            test -s "$tmp/generated/album.glb"
-            cp "$tmp/generated/album.glb" public/models/album.glb
-          fi
+          cp "$tmp/album.glb" public/models/album.glb
+          echo "source=artifact from run $run_id" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Blender (artifact unavailable)
+        if: steps.album.outputs.source == ''
+        id: blender
+        continue-on-error: true
+        uses: ./.github/actions/setup-blender
+
+      - name: Regenerate Blender album
+        if: steps.album.outputs.source == '' && steps.blender.outcome == 'success'
+        id: regenerate
+        continue-on-error: true
+        run: |
+          tmp=$(mktemp -d)
+          blender -b --python-exit-code 1 --python tools/blender/create_album.py -- "$tmp"
+          python3 tools/blender/verify_glb.py "$tmp/album.glb"
+          mkdir -p public/models
+          cp "$tmp/album.glb" public/models/album.glb
+          echo "source=regenerated with Blender" >> "$GITHUB_OUTPUT"
+
+      - name: Report album source
+        env:
+          SOURCE: ${{ steps.album.outputs.source || steps.regenerate.outputs.source || 'procedural fallback (no GLB published)' }}
+        run: |
+          echo "Album model: $SOURCE" >> "$GITHUB_STEP_SUMMARY"
+          echo "Album model: $SOURCE"
 
       - name: Build
         run: npm run build

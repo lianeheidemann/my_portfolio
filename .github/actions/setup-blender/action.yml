@@ -1,0 +1,25 @@
+name: Setup Blender
+description: Download the official Blender Linux build (bundled Python + NumPy) and add it to PATH.
+inputs:
+  version:
+    description: Blender release (major.minor.patch)
+    default: '4.2.0'
+runs:
+  using: composite
+  steps:
+    - name: Download and extract Blender
+      shell: bash
+      env:
+        BLENDER_VERSION: ${{ inputs.version }}
+      run: |
+        series="${BLENDER_VERSION%.*}"
+        archive="blender-${BLENDER_VERSION}-linux-x64"
+        curl --fail --location --retry 3 --connect-timeout 15 --max-time 300 \
+          "https://download.blender.org/release/Blender${series}/${archive}.tar.xz" -o "$RUNNER_TEMP/blender.tar.xz"
+        tar -xJf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/${archive}" >> "$GITHUB_PATH"
+    - name: Verify Blender runtime
+      shell: bash
+      run: |
+        blender --version
+        blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
