@@ -45,7 +45,7 @@ Portfólio artístico digital interativo de desenhos e poesias, inspirado em um 
   <img src="assets/readme/architecture.png" alt="Fluxograma" width="50%">
 </p>
 
-Arquitetura alvo: Blender → GLB → Three.js. Atualmente o livro usa geometria procedural, WebGL, JSON e CanvasTexture, com animações via requestAnimationFrame e controles HTML. A integração GLB substitui as capas, faixa e parafusos quando o modelo é válido; AnimationMixer e a mão com rig são planejados; GSAP é opcional e não está instalado. O mapa de módulos está em [docs/architecture.md](docs/architecture.md).
+Arquitetura alvo: Blender → GLB → Three.js. Atualmente o livro usa geometria procedural, WebGL, JSON e CanvasTexture, com animações via requestAnimationFrame e controles HTML. A integração GLB substitui as capas, faixa e parafusos quando o modelo é válido. A mão provisória acompanha abertura e fechamento; a mão realista com rig e AnimationMixer continuam planejados. GSAP é opcional e não está instalado. O mapa de módulos está em [docs/architecture.md](docs/architecture.md).
 
 ## Estrutura atual do projeto
 
@@ -63,6 +63,9 @@ my_portfolio/
 │   ├── architecture.md             # Módulos, ciclo de vida, estados
 │   ├── 3d-contract.md              # Medidas, eixos e pivôs
 │   └── step-by-step.md             # Roteiro das etapas
+├── public/
+│   ├── LICENSES.md                 # Licenças das texturas públicas
+│   └── textures/                   # Mapas PBR otimizados de linho, papel e metal
 ├── tools/blender/
 │   ├── create_album.py             # Modelagem procedural no Blender
 │   ├── verify_glb.py               # Verificação estrutural do GLB
@@ -72,10 +75,10 @@ my_portfolio/
 │   ├── config/dimensions.js        # Fonte única de medidas e movimentos
 │   ├── core/                       # Scene, Camera, Renderer, Viewport
 │   ├── data/                       # JSON de conteúdo + validação (portfolio.js)
-│   ├── objects/                    # Book, AlbumLoader, PageLeaves, PageTexture
+│   ├── objects/                    # Book, AlbumLoader, Materials, Hand, PageLeaves, PageTexture
 │   ├── animations/                 # PageDeformation, leafLayout, tween
 │   ├── state/BookStateMachine.js   # Estados e limites de navegação
-│   ├── controllers/BookController.js
+│   ├── controllers/                # BookController, HandController
 │   ├── ui/Controls.js              # Botões e contador acessíveis
 │   ├── interaction/Input.js        # Clique (raycast) e teclado
 │   └── styles/main.css
@@ -89,7 +92,7 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 
 ## Roadmap
 
-13 de 20 etapas implementadas ou documentadas; testes visuais ainda pendentes. As marcações indicam implementação, não certificação de aceite.
+15 de 20 etapas implementadas ou documentadas; testes visuais ainda pendentes. As marcações indicam implementação, não certificação de aceite.
 
 - [x] 00 — Inspeção  
 - [x] 01 — Base do aplicativo  
@@ -104,15 +107,15 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 - [x] 10 — Folheamento reverso  
 - [x] 11 — Modelagem no Blender (exportação e estrutura verificadas)  
 - [x] 12 — Integração GLB (aceite visual pendente)  
-- [ ] 13 — Materiais realistas  
-- [ ] 14 — Mão provisória  
+- [x] 13 — Materiais realistas (aceite visual pendente)
+- [x] 14 — Mão provisória (aceite visual pendente)
 - [ ] 15 — Mão realista com rig  
 - [ ] 16 — Sincronização das animações  
 - [ ] 17 — Conteúdo autoral  
 - [ ] 18 — Mobile e acessibilidade  
 - [ ] 19 — Revisão final  
 
-Transversal: revisão de erros e modularização do código (etapas 00–12) concluídas, com testes unitários; ver [arquitetura](docs/architecture.md).
+Transversal: revisão de erros e modularização do código (etapas 00–14) concluídas, com testes unitários; ver [arquitetura](docs/architecture.md).
 
 ## Desenvolvimento
 
@@ -161,3 +164,7 @@ A geração remota não exige Blender local. O deploy recupera o GLB e o aplicat
 Antes do build, o deploy procura o artefato `album-blender-glb` mais recente e não expirado da branch main, verifica-o com `tools/blender/verify_glb.py` e copia apenas `album.glb` para `public/models/`. Se não houver artefato válido, regenera com Blender 4.2 e verifica novamente; se isso também falhar, o site é publicado com o livro procedural. A origem do modelo aparece no resumo do job.
 
 No navegador, `src/objects/AlbumLoader.js` valida hierarquia, pivô, escala e rotação antes de trocar qualquer peça; o pivô animado da capa e as folhas procedurais são preservados e não há conversão extra de eixos. Para desenvolvimento local, extraia o GLB do ZIP do artefato para `public/models/album.glb`. Aceite visual de abrir, fechar e folhear com o modelo do Blender ainda pendente.
+
+## Mão provisória (etapa 14)
+
+`src/objects/Hand.js` cria uma mão simples com primitivas, separada do livro. `HandController` move os dedos até o contato configurado em `src/config/dimensions.js`, acompanha o ponto local da capa durante a abertura ou o fechamento e recolhe a mão antes de liberar o estado da navegação. Com `prefers-reduced-motion`, a mão fica oculta. A mão provisória ainda não participa da virada de páginas; isso depende das etapas seguintes.

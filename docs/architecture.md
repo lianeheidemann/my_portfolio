@@ -15,7 +15,7 @@ Mapa dos módulos em `src/`, do fluxo de inicialização e das regras que cada u
 | Caminho | Responsabilidade |
 | --- | --- |
 | `main.js` | Composição: cria cena, viewport, folhas, estado, controlador, controles e entrada; trata perda/restauração de contexto WebGL e `pagehide`. |
-| `config/dimensions.js` | `dimensions` (contrato), `layout` (derivados: `hingeX`, `stackTop`, `leafThickness`) e `motion` (ângulos e durações). |
+| `config/dimensions.js` | `dimensions` (contrato), `layout` (derivados), `contacts`, proporções de `handProxy` e `motion` (ângulos e durações). |
 | `core/Scene.js` | Cena, fundo bege, luzes e livro procedural. |
 | `core/Camera.js` | Câmera fixa; FOV ajustado para manter o enquadramento horizontal em telas estreitas. |
 | `core/Renderer.js` | `WebGLRenderer` sRGB; DPR limitado a 2. |
@@ -24,6 +24,8 @@ Mapa dos módulos em `src/`, do fluxo de inicialização e das regras que cada u
 | `data/portfolio.js` | Valida o conteúdo (ids únicos, tipos `artwork`/`poem`/`blank`, referências, limite de folhas) e resolve cada lado da página. |
 | `objects/Book.js` | Livro procedural (fallback) com os nomes e pivôs do contrato. |
 | `objects/AlbumLoader.js` | Carrega `models/album.glb`, valida o contrato e troca BackCover, BindingStrip, FrontCover e parafusos. |
+| `objects/Materials.js` | Carrega mapas PBR licenciados, cria materiais fallback e aplica materiais compartilhados por nome às peças procedurais e do GLB. |
+| `objects/Hand.js` | Mão provisória separada do livro, montada com primitivas e posicionada pelo ponto das pontas dos dedos. |
 | `objects/PageLeaves.js` | Cria um `PagePivot_*` por folha, reduz o `PageStack`, aplica texturas; `reset()` e `disposeTextures()`. |
 | `objects/PageTexture.js` | `CanvasTexture` de cada face (título, imagem, metadados, texto); verso girado 180° em UV. |
 | `animations/PageDeformation.js` | Geometria subdividida da folha e curvatura circular que preserva comprimento e UV. |
@@ -31,6 +33,7 @@ Mapa dos módulos em `src/`, do fluxo de inicialização e das regras que cada u
 | `animations/tween.js` | Interpolação por `requestAnimationFrame` com smoothstep, cancelamento e duração zero para `prefers-reduced-motion`. |
 | `state/BookStateMachine.js` | Estados `closed → opening → open ⇄ turning → closing → closed`, `pageIndex`, limites e disponibilidade do contexto. Puro (sem DOM/Three.js). |
 | `controllers/BookController.js` | `toggle()`, `turn(±1)` e `reset()`: anima capa e folhas conforme o estado aceito. |
+| `controllers/HandController.js` | Entrada, toque, acompanhamento do contato móvel da capa e saída; não inicia transições do livro. |
 | `ui/Controls.js` | Botão abrir/fechar, Voltar/Avançar e contador (`aria-live`, `aria-expanded`). |
 | `interaction/Input.js` | Clique no livro (raycast) e teclado (`←`, `→`, `Esc`). |
 | `styles/main.css` | Palco em tela cheia e estilos dos controles. |
@@ -42,12 +45,14 @@ main.js
  ├─ createCatalog(json)                → erro de dados ⇒ mensagem "indisponível"
  ├─ createScene / Camera / Renderer / Viewport
  ├─ createPageLeaves(book, content)    → texturas; imagens assíncronas ⇒ requestRender
- ├─ createBookState + createBookController + createControls + bindInput
+ ├─ createHand + createHandController + createBookState + createBookController + createControls + bindInput
  ├─ viewport.render(); esconde "Portfólio em preparação"
- ├─ integrateAlbum(book)               → sucesso ⇒ requestRender; falha ⇒ console.warn, fallback mantido
+ ├─ Materials.applyTo(book) / loadMaps() → fallback imediato; mapas carregados ⇒ requestRender
+ ├─ abrir/fechar → mão aproxima e toca → BookController anima a capa com estado ocupado → mão sai → estado final
+ ├─ integrateAlbum(book)               → sucesso ⇒ reaplica materiais e requestRender; falha ⇒ console.warn, fallback mantido
  ├─ webglcontextlost                   → para render, controller.reset(), bloqueia entrada, mostra aviso
  ├─ webglcontextrestored               → reativa render e entrada
- └─ pagehide (não persistido)          → para render, remove observadores, descarta texturas
+ └─ pagehide (não persistido)          → para render, remove observadores, descarta texturas, materiais e primitivas da mão
 ```
 
 ## Máquina de estados
@@ -62,7 +67,7 @@ Com o contexto WebGL indisponível, nenhuma ação é aceita até a restauraçã
 
 ## Testes
 
-`npm test` executa `node --test` em `tests/`, sem dependências extras: máquina de estados, ângulos das folhas, validação de conteúdo, curvatura (pose de repouso, dobradiça fixa, comprimento de arco) e temporização do tween. O deploy roda os testes antes do build.
+`npm test` executa `node --test` em `tests/`, sem dependências extras: máquina de estados, trajetória e sequência da mão, materiais, ângulos das folhas, validação de conteúdo, curvatura (pose de repouso, dobradiça fixa, comprimento de arco) e temporização do tween. O deploy roda os testes antes do build.
 
 ## Como estender
 

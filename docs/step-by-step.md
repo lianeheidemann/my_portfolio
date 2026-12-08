@@ -23,8 +23,9 @@ Os diagramas em [`docs/assets/`](assets/) são esquemas conceituais, não modelo
 | 07–08 | Concluídas | `src/data/` (JSON + `portfolio.js`), `src/objects/PageLeaves.js`, `src/objects/PageTexture.js` |
 | 09–10 | Concluídas | `src/animations/PageDeformation.js`, `src/animations/leafLayout.js`, `src/animations/tween.js` |
 | 11–12 | Concluídas (aceite visual com o GLB pendente) | `tools/blender/` (create_album, verify_glb), `src/objects/AlbumLoader.js`, workflows |
-| **13** | **Próxima** | ver abaixo |
-| 14–19 | Pendentes | ver abaixo |
+| **13** | **Concluída (aceite visual pendente)** | `src/objects/Materials.js`, `public/textures/`, `public/LICENSES.md` |
+| **14** | **Concluída (aceite visual pendente)** | `src/objects/Hand.js`, `src/controllers/HandController.js`, `contacts`, `handProxy` |
+| 15–19 | Pendentes | ver abaixo |
 
 Mapa completo dos módulos: [architecture.md](architecture.md). Medidas, eixos e pivôs: [3d-contract.md](3d-contract.md).
 
@@ -102,7 +103,8 @@ Cada etapa traz **Entradas necessárias** (o que você precisa fornecer), **Arqu
 
 **Depende de:** 03, 12 e 13.  
 **Entradas necessárias:** nenhuma.  
-**Arquivos:** `src/config/dimensions.js` (`contacts`), novo `src/objects/Hand.js`, novo `src/controllers/HandController.js`, `src/controllers/BookController.js` (somente pontos de espera), `src/main.js`, `tests/`, `docs/3d-contract.md`, `docs/architecture.md`.  
+**Arquivos:** `src/config/dimensions.js` (`contacts`, proporções de `handProxy` e durações em `motion`), novo `src/objects/Hand.js`, novo `src/controllers/HandController.js`, `src/controllers/BookController.js` (somente pontos de espera), `src/main.js`, `tests/`, `docs/3d-contract.md`, `docs/architecture.md`.
+
 **Não alterar:** sistema de folhas, `PageDeformation`, geometria do livro.
 
 **Prompt:**
@@ -211,7 +213,7 @@ Cada etapa traz **Entradas necessárias** (o que você precisa fornecer), **Arqu
 
 - **MVP A (etapas 01–06):** livro geométrico que abre e folheia. ✅
 - **MVP B (etapas 07–10):** conteúdo dinâmico e páginas com curvatura. ✅
-- **MVP C (etapas 11–13):** álbum visualmente realista, sem mão. Falta a 13.
+- **MVP C (etapas 11–13):** álbum visualmente realista, sem mão. Aceite visual da etapa 13 pendente.
 - **MVP D (etapas 14–16):** interação realista com mão.
 - **Versão candidata (etapas 17–19):** arte autoral, mobile, acessibilidade e publicação.
 

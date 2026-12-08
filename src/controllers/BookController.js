@@ -5,27 +5,71 @@ import { turnedLeafAngle } from '../animations/leafLayout.js';
 
 // Drives cover and leaf animations from the state machine. The state machine
 // decides whether an action is allowed; this module only animates it.
-export function createBookController({state, coverPivot, leaves, render, onToggled = () => {}}) {
+export function createBookController({
+  state,
+  coverPivot,
+  leaves,
+  render,
+  handController = null,
+  onToggled = () => {},
+  now,
+  requestFrame,
+  cancelFrame
+}) {
   let active = null;
+  let sequence = 0;
+  let resolveCover = null;
 
-  function toggle() {
+  const frameOptions = {
+    ...(now ? {now} : {}),
+    ...(requestFrame ? {requestFrame} : {}),
+    ...(cancelFrame ? {cancelFrame} : {})
+  };
+
+  function animateCover(to, run, followHand) {
+    return new Promise(resolve => {
+      resolveCover = resolve;
+      const from = coverPivot.rotation.z;
+      active = tween({
+        duration: prefersReducedMotion() ? 0 : motion.coverDuration,
+        onUpdate(eased) {
+          coverPivot.rotation.z = from + (to - from) * eased;
+          if (followHand) handController.followCover();
+          render();
+        },
+        onComplete() {
+          active = null;
+          coverPivot.rotation.z = to;
+          const finish = resolveCover;
+          resolveCover = null;
+          finish?.(run === sequence);
+        },
+        ...frameOptions
+      });
+    });
+  }
+
+  async function toggle() {
     const transition = state.beginToggle();
     if (!transition) return false;
-    const from = coverPivot.rotation.z;
+    const run = ++sequence;
     const to = transition.opening ? motion.coverOpenAngle : motion.coverClosedAngle;
-    active = tween({
-      duration: prefersReducedMotion() ? 0 : motion.coverDuration,
-      onUpdate(eased) {
-        coverPivot.rotation.z = from + (to - from) * eased;
-        render();
-      },
-      onComplete() {
-        active = null;
-        coverPivot.rotation.z = to;
-        state.finishToggle();
-        onToggled();
-      }
-    });
+    const useHand = Boolean(handController) && !prefersReducedMotion();
+    if (useHand) {
+      await handController.enterCover();
+      if (run !== sequence) return false;
+      await handController.touchCover();
+      if (run !== sequence) return false;
+    }
+    const coverFinished = await animateCover(to, run, useHand);
+    if (!coverFinished || run !== sequence) return false;
+    if (useHand) {
+      handController.followCover();
+      await handController.exitCover();
+      if (run !== sequence) return false;
+    }
+    state.finishToggle();
+    onToggled();
     return true;
   }
 
@@ -48,15 +92,21 @@ export function createBookController({state, coverPivot, leaves, render, onToggl
         active = null;
         leaf.rotation.z = to;
         state.finishTurn(target);
-      }
+      },
+      ...frameOptions
     });
     return true;
   }
 
   // Cancels any running animation and returns the album to the closed pose.
   function reset() {
+    sequence++;
     active?.cancel();
     active = null;
+    const finishCover = resolveCover;
+    resolveCover = null;
+    finishCover?.(false);
+    handController?.reset();
     for (const leaf of leaves) {
       leaf.rotation.z = 0;
       bendPage(leaf.userData.geometry, 0);
