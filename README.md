@@ -113,7 +113,7 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 - [x] 12 — Integração GLB (aceite visual pendente)  
 - [x] 13 — Materiais realistas (aceite visual pendente)
 - [x] 14 — Mão provisória (aceite visual pendente)
-- [ ] 15 — Mão realista com rig (BLEND inicial gerado; exportação e licença pendentes)  
+- [ ] 15 — Mão realista com rig (rig, quatro clipes e GLB aprovados; publicação condicionada à licença)  
 - [ ] 16 — Sincronização das animações  
 - [ ] 17 — Conteúdo autoral  
 - [ ] 18 — Mobile e acessibilidade  
@@ -172,3 +172,6 @@ No navegador, `src/objects/AlbumLoader.js` valida hierarquia, pivô, escala e ro
 ## Mão provisória (etapa 14)
 
 `src/objects/Hand.js` cria uma mão simples com primitivas, separada do livro. `HandController` move os dedos até o contato configurado em `src/config/dimensions.js`, acompanha o ponto local da capa durante a abertura ou o fechamento e recolhe a mão antes de liberar o estado da navegação. Com `prefers-reduced-motion`, a mão fica oculta. A mão provisória ainda não participa da virada de páginas; isso depende das etapas seguintes.
+
+
+Registro da etapa 15 (08/12/2026): [workflow 48179107272](https://github.com/lianeheidemann/my_portfolio/actions/runs/48179107272) aprovado, quatro clipes e GLB ≤ 2 MB verificados, aceite visual informado pela autora. Uso em testes não comerciais; publicação e recuperação pelo deploy permanecem bloqueadas até confirmação da licença.
