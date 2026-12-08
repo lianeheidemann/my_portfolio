@@ -50,6 +50,10 @@ export function createHandController({
     hand.position.copy(contactWorldPosition(pivot, point, offset, worldContact));
     pivot.getWorldQuaternion(worldRotation);
     hand.quaternion.copy(worldRotation);
+    if (real && pivot !== coverPivot) {
+      const tangent = -0.42 * Math.sin(Math.PI * pageProgress) * grip[0] / pivot.userData.geometry.userData.width;
+      hand.quaternion.multiply(new Quaternion().setFromAxisAngle(new Vector3(0,0,1), tangent));
+    }
     hand.updateMatrixWorld(true);
     render();
   }
@@ -88,6 +92,7 @@ export function createHandController({
   async function enterCover() {
     if (prefersReducedMotion()) return false;
     hand.visible = true;
+    real?.sample('Hand_Enter', 0);
     placeAt(contacts.approach + contacts.retreat);
     return move(contacts.approach + contacts.retreat, contacts.approach, motion.handEnterDuration, 'Hand_Enter');
   }
