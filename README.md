@@ -55,6 +55,7 @@ my_portfolio/
 │   ├── actions/setup-blender/      # Ação composta: baixa Blender 4.2
 │   └── workflows/
 │       ├── deploy.yml              # Testes, build e GitHub Pages
+│       ├── generate-hand-rig.yml   # Rig editável da mão
 │       └── generate-album.yml      # Gera e verifica o GLB
 ├── assets/
 │   ├── badge/                      # Selo "em construção"
@@ -69,6 +70,9 @@ my_portfolio/
 ├── tools/blender/
 │   ├── create_album.py             # Modelagem procedural no Blender
 │   ├── verify_glb.py               # Verificação estrutural do GLB
+│   ├── rig_hand.py                 # Rig inicial automatizado
+│   ├── verify_hand_rig.py          # Validação estrutural
+│   ├── sources/hand/               # GLB original, BLEND, relatório e licença
 │   └── README.md
 ├── src/
 │   ├── main.js                     # Composição da aplicação
@@ -109,7 +113,7 @@ Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas 
 - [x] 12 — Integração GLB (aceite visual pendente)  
 - [x] 13 — Materiais realistas (aceite visual pendente)
 - [x] 14 — Mão provisória (aceite visual pendente)
-- [ ] 15 — Mão realista com rig  
+- [ ] 15 — Mão realista com rig (BLEND inicial gerado; exportação e licença pendentes)  
 - [ ] 16 — Sincronização das animações  
 - [ ] 17 — Conteúdo autoral  
 - [ ] 18 — Mobile e acessibilidade  
