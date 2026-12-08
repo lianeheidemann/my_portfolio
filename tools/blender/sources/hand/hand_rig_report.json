@@ -3,6 +3,9 @@
   "output": "tools/blender/sources/hand/hand_rigged.blend",
   "license": "CC BY-NC: permission required for commercial use",
   "vertices": 4390,
+  "original_source_extent_units": 24.30241570247218,
+  "applied_scale_factor": 0.007406671098202363,
+  "nominal_hand_length_m": 0.18,
   "armature": "HandRig",
   "bones": [
     "Wrist",
@@ -29,8 +32,8 @@
     "high": 1217
   },
   "source_extent_in_m": {
-    "longitudinal": 24.30241570247218,
-    "lateral": 11.767571024325381
+    "longitudinal": 0.17999999880146367,
+    "lateral": 0.08715852612883129
   },
   "status": "initial automatic rig; visual and anatomical acceptance pending"
 }
