@@ -5,7 +5,9 @@ Portfólio artístico digital interativo de desenhos e poesias, inspirado em um 
 ## Referências visuais
 
 ### Estrutura do livro
-![Vista explodida do álbum](assets/book-structure.png)
+<p align="center">
+  <img src="assets/book-structure.png" alt="Vista explodida do álbum" width="70%">
+</p>
 
 ### Materiais
 | Linho bege natural | Papel marfim | Metal escovado |
