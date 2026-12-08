@@ -55,3 +55,18 @@ Na primeira execução o BLEND foi salvo, mas a exportação GLB falhou por aus�
 ## Integração GLB (etapa 12)
 
 O deploy procura o artefato `album-blender-glb` mais recente e não expirado da main (não usa mais um ID de execução fixo), verifica-o com `verify_glb.py` e copia apenas `album.glb` para `public/models/`. Se não houver artefato, regenera com Blender 4.2 e verifica de novo; se falhar, o site mantém o fallback procedural. A origem do modelo é registrada no resumo do job. O GLB não é versionado (`public/models/` no `.gitignore`). Para desenvolvimento local, copie o GLB do ZIP para `public/models/album.glb`.
+
+## Mão feminina — rig editável (preparação da etapa 15)
+
+Fonte: `tools/blender/sources/hand/female_hand.glb` (deep3dstudio, Sketchfab, **CC BY-NC**; consulte `sources/hand/LICENSE`). **Não publicar em portfólio comercial/promocional sem autorização específica do autor.**
+
+O workflow **Generate Hand Rig** roda no `develop`, importa o GLB no Blender 4.2, cria um esqueleto inicial (pulso, palma e três segmentos por dedo), aplica pesos de deformação aproximados e salva `tools/blender/sources/hand/hand_rigged.blend`. Ele também publica o artefato `hand-rigged-blend` com o .blend e o relatório JSON, e tenta versionar os dois arquivos na branch `develop`.
+
+Execução local equivalente (Blender 4.2 com NumPy):
+
+```bash
+blender -b --python-exit-code 1 --python tools/blender/rig_hand.py
+blender -b tools/blender/sources/hand/hand_rigged.blend --python-exit-code 1 --python tools/blender/verify_hand_rig.py
+```
+
+**Importante:** a distribuição dos ossos é heurística (eixos PCA da malha) e não equivale a um rig anatômico final. Conferir orientação, posições de cada articulação, texturas e deformation/weight paint em Blender antes de criar clipes; o script não implementa IK/FK nem as quatro animações da etapa 15. Os testes automatizados validam apenas a estrutura. A geração ainda não representa a conclusão da etapa 15 ou aceite visual.
