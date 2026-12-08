@@ -1,7 +1,7 @@
 import { createScene } from './core/Scene.js';
 import { createCamera, resizeCamera } from './core/Camera.js';
 import { createRenderer, resizeRenderer } from './core/Renderer.js';
-import { Raycaster, Vector2 } from 'three';
+import { Raycaster, Vector2, Group, Mesh, BoxGeometry, MeshStandardMaterial } from 'three';
 import './styles/main.css';
 
 const app = document.querySelector('#app');
@@ -13,6 +13,27 @@ try {
   const renderer = createRenderer(app);
   const book = scene.getObjectByName('BookRoot');
   const pivot = book.getObjectByName('CoverPivot');
+  // Two flat test leaves replace the upper two reference layers.
+  const stack = book.getObjectByName('PageStack');
+  const leafThickness = 0.015 / 30;
+  stack.scale.y = 28 / 30;
+  stack.position.y -= leafThickness;
+  const leaves = Array.from({length:2}, (_, i) => {
+    const group = new Group();
+    group.name = 'PagePivot_' + (29-i);
+    group.position.set(-0.095, 0.018-(i+0.5)*leafThickness, 0);
+    const materials = Array.from({length:6}, (_, face) => new MeshStandardMaterial({
+      color: face === 2 ? ['#fff5dc','#e3eee5'][i] : face === 3 ? ['#e6d5c2','#dce3f1'][i] : '#e5ddcb',
+      roughness: 0.95
+    }));
+    const leaf = new Mesh(new BoxGeometry(0.200, leafThickness, 0.297), materials);
+    leaf.position.x = 0.100;
+    group.add(leaf);
+    book.add(group);
+    return group;
+  });
+  let pageIndex = 0;
+  let contextAvailable = true;
   const states = Object.freeze({closed:'closed', opening:'opening', open:'open', turning:'turning', closing:'closing'});
   let state = states.closed;
   let frame = 0;
@@ -23,13 +44,54 @@ try {
   control.type = 'button';
   Object.assign(control.style, {position:'absolute', bottom:'24px', left:'50%', transform:'translateX(-50%)', zIndex:'2', padding:'10px 18px', border:'1px solid #9b896e', borderRadius:'6px', background:'#f5efdf', color:'#40382d'});
   app.appendChild(control);
+  const nav = document.createElement('div');
+  Object.assign(nav.style,{position:'absolute',bottom:'76px',left:'50%',transform:'translateX(-50%)',display:'flex',gap:'8px',alignItems:'center',whiteSpace:'nowrap',zIndex:'2'});
+  const previous = document.createElement('button');
+  const next = document.createElement('button');
+  const counter = document.createElement('span');
+  previous.textContent = 'Voltar';
+  next.textContent = 'Avançar';
+  counter.setAttribute('aria-live','polite');
+  nav.append(previous,counter,next);
+  app.appendChild(nav);
+  function turn(direction) {
+    if (!contextAvailable || state !== states.open) return;
+    const target = pageIndex + direction;
+    if (target < 0 || target > leaves.length) return;
+    const leaf = leaves[direction > 0 ? pageIndex : target];
+    state = states.turning;
+    syncControl();
+    const from = leaf.rotation.z;
+    const to = direction > 0 ? Math.PI * (0.70 + target * 0.025) : 0;
+    const start = performance.now();
+    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650;
+    function tick(now) {
+      const t = duration ? Math.min(1,Math.max(0,(now-start)/duration)) : 1;
+      leaf.rotation.z = from+(to-from)*t*t*(3-2*t);
+      render();
+      if (t < 1) frame = requestAnimationFrame(tick);
+      else {
+        frame = 0;
+        pageIndex = target;
+        state = states.open;
+        syncControl();
+      }
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  previous.addEventListener('click',()=>turn(-1));
+  next.addEventListener('click',()=>turn(1));
   function syncControl() {
     control.textContent = state === states.closed ? 'Abrir portfólio' : state === states.open ? 'Fechar portfólio' : 'Aguarde…';
-    control.disabled = state !== states.closed && state !== states.open;
+    control.disabled = !contextAvailable || (state !== states.closed && (state !== states.open || pageIndex !== 0));
+    nav.style.display = state === states.open || state === states.turning ? 'flex' : 'none';
+    previous.disabled = !contextAvailable || state !== states.open || pageIndex === 0;
+    next.disabled = !contextAvailable || state !== states.open || pageIndex === leaves.length;
+    counter.textContent = pageIndex + ' / ' + leaves.length;
     control.setAttribute('aria-expanded', String(state === states.open));
   }
   function toggle() {
-    if (state !== states.closed && state !== states.open) return;
+    if (!contextAvailable || (state !== states.closed && state !== states.open) || pageIndex !== 0) return;
     const opening = state === states.closed;
     state = opening ? states.opening : states.closing;
     syncControl();
@@ -56,12 +118,14 @@ try {
   control.addEventListener('click', toggle);
   const raycaster = new Raycaster();
   renderer.domElement.addEventListener('click', event => {
-    if (state !== states.closed) return;
+    if (state !== states.closed && state !== states.open) return;
     const rect = renderer.domElement.getBoundingClientRect();
     raycaster.setFromCamera(new Vector2((event.clientX-rect.left)/rect.width*2-1, -(event.clientY-rect.top)/rect.height*2+1), camera);
-    if (raycaster.intersectObject(book,true).length) toggle();
+    if (raycaster.intersectObject(book,true).length) { if (state === states.closed) toggle(); else turn(1); }
   });
   document.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight') turn(1);
+    if (event.key === 'ArrowLeft') turn(-1);
     if (event.key === 'Escape' && state === states.open) toggle();
   });
   syncControl();
@@ -79,6 +143,9 @@ try {
   window.addEventListener('resize', render);
   renderer.domElement.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
+    contextAvailable = false;
+    pageIndex = 0;
+    leaves.forEach(leaf => { leaf.rotation.z = 0; });
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     pivot.rotation.z = closedAngle;
@@ -89,6 +156,7 @@ try {
     status.hidden = false;
   });
   renderer.domElement.addEventListener('webglcontextrestored', () => {
+    contextAvailable = true;
     render();
     syncControl();
     status.hidden = true;
