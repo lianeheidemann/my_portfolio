@@ -1,3 +1,4 @@
+import { integrateAlbum } from './objects/Book.js';
 import { createPageGeometry, bendPage } from './animations/PageDeformation.js';
 import { createPageTexture } from './objects/PageTexture.js';
 import artworks from './data/artworks.json';
@@ -166,6 +167,7 @@ try {
   readyToRender = true;
   render();
   status.hidden = true;
+  integrateAlbum(book).then(()=>{if(contextAvailable) render();}).catch(error=>{console.warn('Album GLB unavailable; procedural fallback retained.',error);});
   window.addEventListener('pagehide', event=>{if(!event.persisted){readyToRender=false;pageTextures.forEach(resource=>resource.dispose());}}, {once:true});
   const observer = new ResizeObserver(render);
   observer.observe(app);
