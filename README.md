@@ -1,5 +1,7 @@
 # My Portfolio — Liane Heidemann
 
+<img src="assets/badge/project-under-construction-gear-v1.svg">
+
 Portfólio artístico digital interativo de desenhos e poesias, inspirado em um álbum físico de linho bege natural com encadernação por parafusos.
 
 ## Referências visuais
