@@ -4,6 +4,34 @@
 > Objetivo: site responsivo em fundo bege com portfólio realista de linho natural. Ao clicar, uma mão realista abre a capa; depois, cada clique vira uma folha com desenhos ou poesias.  
 > **Este arquivo é um roteiro para executar no Claude, uma etapa por vez. Não implemente o projeto inteiro em uma única solicitação.**
 
+## Ilustrações para implementação
+
+Estas imagens vetoriais são **referências explicativas**, não modelos 3D finalizados nem fotografias/texturas PBR de produção. Estão na pasta [`assets/`](../assets/).
+
+### Componentes físicos e pivôs — etapas 03, 04, 11 e 12
+
+![Estrutura modular do álbum](../assets/book-structure.svg)
+
+### Materiais e acabamento — etapa 13
+
+| Linho | Papel | Metal |
+| --- | --- | --- |
+| ![Amostra ilustrativa de linho bege](../assets/linen.svg) | ![Amostra ilustrativa de papel marfim](../assets/paper.svg) | ![Amostra ilustrativa de metal escovado](../assets/metal.svg) |
+
+### Deformação da página — etapas 09 e 10
+
+![Malha de folha com curvatura procedural](../assets/page-deformation.svg)
+
+### Mão e rigging — etapas 14 a 16
+
+![Referência ilustrativa de gesto manual](../assets/hand-reference.svg)
+
+![Ilustração do esqueleto de animação de mão](../assets/hand-rigging.svg)
+
+### Fluxo da arquitetura — visão geral
+
+![Arquitetura da aplicação 3D](../assets/architecture.svg)
+
 ## Regras para trabalhar com o Claude
 
 1. Execute **apenas uma etapa por mensagem**. Não antecipe recursos de etapas futuras.
