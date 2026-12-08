@@ -52,7 +52,7 @@ jobs:
               assert 'mesh' in nodes[ids[name]], name
           print('GLB hierarchy and pivot verified')
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: album-blender-glb
           path: |
