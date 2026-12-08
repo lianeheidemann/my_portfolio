@@ -25,7 +25,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 48179107272 -n hand-blender-glb -D /tmp/hand
+          gh run download 48182786593 -n hand-blender-glb -D /tmp/hand
           mkdir -p public/models
           cp "$(find /tmp/hand -name hand.glb -print -quit)" public/models/hand.glb
           python3 tools/blender/verify_hand_glb.py public/models/hand.glb
