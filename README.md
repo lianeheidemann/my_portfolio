@@ -22,27 +22,27 @@ Portfólio artístico digital interativo de desenhos e poesias, inspirado em um 
 
 ### Estrutura do livro
 <p align="center">
-  <img src="assets/book-structure.png" alt="Vista explodida do álbum" width="70%">
+  <img src="assets/readme/book-structure.png" alt="Vista explodida do álbum" width="70%">
 </p>
 
 ### Materiais
 | Linho bege natural | Papel marfim | Metal escovado |
 | --- | --- | --- |
-| ![Linho](assets/linen.webp) | ![Papel](assets/paper.webp) | ![Metal](assets/metal.webp) |
+| ![Linho](assets/readme/linen.webp) | ![Papel](assets/readme/paper.webp) | ![Metal](assets/readme/metal.webp) |
 
 ### Mão realista e rigging
-![Referência anatômica](assets/hand-reference.webp)
+![Referência anatômica](assets/readme/hand-reference.webp)
 
-![Rigging no Blender](assets/hand-rigging.webp)
+![Rigging no Blender](assets/readme/hand-rigging.webp)
 
 ### Deformação das páginas
 <p align="center">
-  <img src="assets/page-deformation.png" alt="Curvatura da folha" width="50%">
+  <img src="assets/readme/page-deformation.png" alt="Curvatura da folha" width="50%">
 </p>
 
 ### Arquitetura tecnológica
 <p align="center">
-  <img src="assets/architecture.png" alt="Fluxograma" width="50%">
+  <img src="assets/readme/architecture.png" alt="Fluxograma" width="50%">
 </p>
 
 Arquitetura alvo: Blender → GLB → Three.js. Atualmente o livro usa geometria procedural, WebGL, JSON e CanvasTexture, com animações via requestAnimationFrame e controles HTML. A integração GLB substitui as capas, faixa e parafusos quando o modelo é válido; AnimationMixer e a mão com rig são planejados; GSAP é opcional e não está instalado. O mapa de módulos está em [docs/architecture.md](docs/architecture.md).
@@ -56,7 +56,9 @@ my_portfolio/
 │   └── workflows/
 │       ├── deploy.yml              # Testes, build e GitHub Pages
 │       └── generate-album.yml      # Gera e verifica o GLB
-├── assets/                         # Referências visuais
+├── assets/
+│   ├── badge/                      # Selo "em construção"
+│   └── readme/                     # Imagens exibidas no README
 ├── docs/
 │   ├── architecture.md             # Módulos, ciclo de vida, estados
 │   ├── 3d-contract.md              # Medidas, eixos e pivôs
@@ -83,7 +85,7 @@ my_portfolio/
 └── vite.config.js                  # base /my_portfolio/
 ```
 
-Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas do workflow, disponibilizadas como artefatos; não são versionados (`public/models/` está no `.gitignore`). As imagens de referência estão em `assets/`. Verificar licenças antes de reutilizar texturas e modelos.
+Os modelos `public/models/album.blend` e `public/models/album.glb` são saídas do workflow, disponibilizadas como artefatos; não são versionados (`public/models/` está no `.gitignore`). As imagens de referência do README estão em `assets/readme/`. Verificar licenças antes de reutilizar texturas e modelos.
 
 ## Roadmap
 
