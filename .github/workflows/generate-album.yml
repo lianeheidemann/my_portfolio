@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tools/blender/**'
+      - 'tools/blender/create_album.py'
       - '.github/workflows/generate-album.yml'
 permissions:
   contents: read
@@ -15,11 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Install Blender
+        timeout-minutes: 10
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender python3-numpy
-          blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
+          curl --fail --location --retry 3 --connect-timeout 15 --max-time 300 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
+          tar -xJf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.2.0-linux-x64" >> "$GITHUB_PATH"
+      - name: Verify Blender runtime
+        timeout-minutes: 2
+        run: |
           blender --version
+          blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
       - name: Generate album
         run: blender -b --python-exit-code 1 --python tools/blender/create_album.py -- public/models
       - name: Verify exports
