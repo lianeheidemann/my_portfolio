@@ -10,6 +10,6 @@ The exact license version must be confirmed on the original asset page.
 
 This third-party asset is not covered by the repository's general software license. Attribution to the original creator is required. Commercial use is not permitted under the stated license without separate permission from the rights holder. Preserve attribution and applicable license notices when sharing the asset or adaptations, and indicate any modifications made.
 
-Modifications: No rigging or animation modifications have been verified at the time of this notice. The supplied file is identified as a GLB download.
+Modifications: hand_rigged.blend is an adaptation with approximate metric rescaling, an automatically generated 17-bone armature and skin weights. Anatomical and visual acceptance remain pending. The original female_hand.glb is unchanged.
 
 Before deploying this asset in a professional or promotional portfolio, confirm that the intended use is permitted or obtain separate permission from the rights holder. This notice does not grant additional rights or change the original license.
