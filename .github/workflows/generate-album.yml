@@ -13,11 +13,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
+          blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
           blender --version
       - name: Generate album
         run: blender -b --python-exit-code 1 --python tools/blender/create_album.py -- public/models
